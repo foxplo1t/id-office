@@ -3,9 +3,32 @@
 Run from the project root:  python tools/build_pages.py
 Text in the pages is the English fallback; js/i18n.js holds both languages.
 """
+import hashlib
+import json
+import re
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / 'site'
+
+
+# Every script and stylesheet gets ?v=<hash of its contents>, so a browser fetches a changed file at once
+# instead of serving its cached copy. Modules importing each other ('./tower.js') are remapped through the
+# import map to the same versioned URLs. Re-run this script after editing anything in site/js or site/css.
+def _v(rel):
+    return hashlib.sha1((SITE / rel).read_bytes()).hexdigest()[:10]
+
+
+MODULES = sorted(p.name for p in (SITE / 'js').glob('*.js'))
+IMPORT_MAP = json.dumps({'imports': {
+    'three': './vendor/three/three.module.min.js',
+    'three/addons/': './vendor/three/addons/',
+    **{f'./js/{m}': f'./js/{m}?v={_v("js/" + m)}' for m in MODULES},
+}}, indent=None)
+
+
+def versioned(html):
+    return re.sub(r'(src|href)="((?:js|css|vendor|assets/fonts)/[^"?]+\.(?:js|css))"',
+                  lambda m: f'{m.group(1)}="{m.group(2)}?v={_v(m.group(2))}"', html)
 
 ARROW = '<svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 4v8H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
 ARROW_R = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
@@ -28,7 +51,7 @@ def head(title_key, title, desc, extra=''):
 <link rel="preload" href="assets/fonts/OpenSans-300-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
-<script type="importmap">{{ "imports": {{ "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" }} }}</script>
+<script type="importmap">{IMPORT_MAP}</script>
 {extra}</head>
 '''
 
@@ -104,7 +127,7 @@ def page(filename, title_key, title, desc, body_class, main, scripts, footer=Tru
         html += FOOTER
     html += scripts
     html += '</body>\n</html>\n'
-    (SITE / filename).write_text(html, encoding='utf-8')
+    (SITE / filename).write_text(versioned(html), encoding='utf-8')
     print('wrote', filename)
 
 
