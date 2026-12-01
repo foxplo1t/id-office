@@ -1,5 +1,7 @@
 // Home: the projects ride a helix around a white model tower.
-// Scrolling climbs the helix; the tower unfolds one floor per project, just ahead of you.
+// Scrolling climbs the helix; the tower unfolds one floor per card, just ahead of you.
+// The climb never ends: after the last project the first comes round again, one turn higher,
+// and the tower keeps growing under its roof.
 import * as THREE from 'three';
 import { $, t, lang, go, reduced } from './common.js';
 import { PROJECTS } from './data.js';
@@ -12,7 +14,8 @@ const D_Y = 0.29;
 const R = 3.6;
 const CARD_W = 2.3;
 const CARD_H = 1.53;
-const FLOORS = N + 3;
+const POOL = 40;       // floor slots reused as you climb
+const BELOW = 26;      // floors kept built below the current card
 const LEAD = 5.5;      // floors unfolded above the current card
 const SPAN = 2.2;      // how many floors an unfold takes
 const TOWER_SPIN = 0.32;
@@ -152,23 +155,36 @@ function start() {
 
   /* ---------------- Tower: a study model built from ten floor types (see tower.js) ---------------- */
   const kit = buildFloorTypes(D_Y);
-  const floors = [];
-  for (let j = 0; j < FLOORS; j++) {
+  // floor j (counting from the ground, without end) cycles through the sequence; the two stone floors are the plinth
+  const floorType = (j) => FLOOR_SEQ[j < FLOOR_SEQ.length ? j : 2 + ((j - 2) % (FLOOR_SEQ.length - 2))];
+  const makeFloor = () => {
     const g = new THREE.Group();
     const inner = new THREE.Group();
     g.add(inner);
-    const [type, quarter] = j === FLOORS - 1 ? ['roof', 0] : FLOOR_SEQ[j % FLOOR_SEQ.length];
-    const geo = kit[type];
     const slabMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, transparent: true, opacity: 0 });
     const glassMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0, transparent: true, opacity: 0, depthWrite: false });
     const lineMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0 });
-    inner.add(new THREE.Mesh(geo.solid, slabMat));
-    if (geo.glass) inner.add(new THREE.Mesh(geo.glass, glassMat));
-    inner.add(new THREE.LineSegments(geo.lines, lineMat));
-    g.position.y = j * D_Y - CARD_H * 0.5;
+    const solid = new THREE.Mesh(undefined, slabMat);
+    const glass = new THREE.Mesh(undefined, glassMat);
+    const lines = new THREE.LineSegments(undefined, lineMat);
+    inner.add(solid, glass, lines);
     tower.add(g);
-    floors.push({ g, inner, slabMat, glassMat, lineMat, twist: j * 0.05 + quarter * Math.PI / 2 });
-  }
+    return { g, inner, solid, glass, lines, slabMat, glassMat, lineMat, j: -1 };
+  };
+  const setFloor = (f, j, type, quarter) => {
+    const geo = kit[type];
+    f.j = j;
+    f.solid.geometry = geo.solid;
+    f.glass.geometry = geo.glass || geo.solid;
+    f.glass.visible = !!geo.glass;
+    f.lines.geometry = geo.lines;
+    f.twist = j * 0.05 + quarter * Math.PI / 2;
+    f.g.position.y = j * D_Y - CARD_H * 0.5;
+  };
+  const floors = Array.from({ length: POOL }, makeFloor);
+  // the crown rides on top and is lifted as each new floor unfolds beneath it
+  const roof = makeFloor();
+  setFloor(roof, 0, 'roof', 0);
   // the core rises with the built floors
   const core = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#e9e6df', roughness: 1, side: THREE.DoubleSide }));
   core.position.y = -CARD_H * 0.5;
@@ -214,7 +230,7 @@ function start() {
 
   /* ---------------- Input ---------------- */
   const nudge = (d) => {
-    target = clamp(target + d, 0, N - 1);
+    target = Math.max(0, target + d);
     lastInput = performance.now();
     hint.classList.add('is-gone');
   };
@@ -234,17 +250,17 @@ function start() {
   });
   canvas.addEventListener('pointerup', () => {
     if (drag && drag.moved < 6 && hovered >= 0) {
-      if (hovered === Math.round(s)) go(`project.html?p=${PROJECTS[hovered].slug}`);
+      if (hovered === Math.round(s)) go(`project.html?p=${PROJECTS[hovered % N].slug}`);
       else { target = hovered; lastInput = performance.now(); }
     }
     drag = null;
   });
   window.addEventListener('keydown', (e) => {
     if (document.body.classList.contains('menu-open')) return;
-    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); target = clamp(Math.round(target) + 1, 0, N - 1); hint.classList.add('is-gone'); }
-    if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); target = clamp(Math.round(target) - 1, 0, N - 1); }
+    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); target = Math.round(target) + 1; hint.classList.add('is-gone'); }
+    if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); target = Math.max(0, Math.round(target) - 1); }
     if (e.key === 'Home') target = 0;
-    if (e.key === 'End') target = N - 1;
+    if (e.key === 'End') target = Math.floor(Math.round(target) / N) * N + N - 1;
   });
   const pointer = new THREE.Vector2(9, 9);
   const ray = new THREE.Raycaster();
@@ -265,7 +281,7 @@ function start() {
     }, 160);
     floorN.textContent = String(i + 1);
   }
-  window.addEventListener('langchange', () => { renderSr(); if (lastActive >= 0) setPill(lastActive); });
+  window.addEventListener('langchange', () => { renderSr(); if (lastActive >= 0) setPill(lastActive % N); });
 
   /* ---------------- Intro: the original hero words while the first floors unfold ---------------- */
   const words = t('words');
@@ -307,28 +323,40 @@ function start() {
 
     // tower floors: everything up to just above you is built; the floors ahead are still folded
     const towerS = s - (1 - easeOut(intro)) * (LEAD + SPAN + 1);
-    let built = 0;
-    floors.forEach((f, j) => {
+    const base = Math.max(0, Math.floor(towerS) - BELOW);
+    floors.forEach((f, k) => {
+      const j = base + ((k - base) % POOL + POOL) % POOL;
+      if (f.j !== j) { const [type, quarter] = floorType(j); setFloor(f, j, type, quarter); }
       const u = smooth((towerS + LEAD - j) / SPAN);
       const e = easeOut(u);
       f.g.visible = u > 0.001;
+      if (!f.g.visible) return;
       f.inner.rotation.y = f.twist + (1 - e) * Math.PI * 0.6;
       f.inner.position.y = -(1 - e) * D_Y * 2.2;
       f.inner.scale.set(0.55 + 0.45 * e, Math.max(0.001, e), 0.55 + 0.45 * e);
       f.slabMat.opacity = e;
       f.glassMat.opacity = e * 0.55;
       f.lineMat.opacity = e * 0.5;
-      if (u > 0.5) built = j + 1;
     });
-    const coreH = Math.max(0.001, (built - 0.2) * D_Y);
+    const roofJ = Math.max(1, towerS + LEAD + 0.6);
+    roof.g.position.y = roofJ * D_Y - CARD_H * 0.5;
+    roof.inner.rotation.y = roofJ * 0.05;
+    const ro = easeOut(intro);
+    roof.slabMat.opacity = ro;
+    roof.glassMat.opacity = ro * 0.55;
+    roof.lineMat.opacity = ro * 0.5;
+    const coreH = Math.max(0.001, (towerS + LEAD - SPAN * 0.5) * D_Y);
     core.scale.y += (coreH - core.scale.y) * (1 - Math.exp(-dt * 6));
     core.position.y = -CARD_H * 0.5 + core.scale.y / 2;
 
     // cards
-    const active = clamp(Math.round(s), 0, N - 1);
+    const active = Math.max(0, Math.round(s)); // counts on forever; the project is active % N
     const introCards = easeOut((intro - 0.45) / 0.55);
-    cards.forEach((c, i) => {
-      const near = Math.abs(i - s) < 12;
+    cards.forEach((c, p) => {
+      // each project sits at its nearest repeat around the endless helix (never below the ground)
+      const i = p + N * Math.round((s - p) / N);
+      c.mesh.userData.index = i;
+      const near = i >= 0 && Math.abs(i - s) < 12;
       if (near) loadCard(c);
       c.mesh.visible = near;
       if (!near) return;
@@ -343,6 +371,7 @@ function start() {
       const a = i * D_ANGLE;
       const rr = R + (1 - easeOut(stagger)) * 2.4;
       c.mesh.position.set(Math.sin(a) * rr, i * D_Y + (1 - easeOut(stagger)) * 1.2, Math.cos(a) * rr);
+      c.mesh.rotation.y = a;
       // the active card leans forward a touch
       c.mesh.scale.setScalar(1 + c.active * 0.06);
     });
@@ -360,7 +389,7 @@ function start() {
       canvas.classList.toggle('is-pointer', hovered >= 0);
     }
 
-    if (intro > 0.6 && active !== lastActive) { lastActive = active; setPill(active); }
+    if (intro > 0.6 && active !== lastActive) { lastActive = active; setPill(active % N); }
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);

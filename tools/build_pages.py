@@ -39,7 +39,8 @@ def header(current):
     return f'''<header class="header">
   <a class="logo" href="index.html" aria-label="id office: Architectural design. Building construction. Home">
     <svg viewBox="0 0 390 100" aria-hidden="true" focusable="false">
-      <path class="logo__box" d="M1.5 1.5H98.5V98.5H1.5Z" pathLength="1"/>
+      <rect class="logo__fill" x="2" y="2" width="96" height="96"/>
+      <path class="logo__box" d="M2 2H98V98H2Z" pathLength="1"/>
       <path class="logo__stroke" d="M37 42.5V69.4" pathLength="1"/>
       <path class="logo__stroke" d="M67.5 26.8V69.4H53.8a5 5 0 0 1-5-5V45.6a5 5 0 0 1 5-5H67.5" pathLength="1"/>
       <rect class="logo__dot" x="35.4" y="27.4" width="3.2" height="5" rx="1.3"/>
@@ -224,47 +225,31 @@ page('services.html', 'meta.services', 'Services · id office', 'Project study, 
 ''', LENIS + '<script type="module" src="js/common.js"></script>\n<script type="module" src="js/services.js"></script>\n')
 
 # ---------------------------------------------------------------- Contact
+# Same order as the original contact page: title, the green office band with the letter, the three ways in, the map.
 MAPS = 'https://www.google.com/maps/search/?api=1&amp;query=Marathonos+63+Gerakas+15344'
+LAT, LON = 38.0094, 23.8518
+OSM = f'https://www.openstreetmap.org/export/embed.html?bbox={LON - 0.0042:.4f}%2C{LAT - 0.0021:.4f}%2C{LON + 0.0042:.4f}%2C{LAT + 0.0021:.4f}&amp;layer=mapnik'
 page('contact.html', 'meta.contact', 'Contact · id office', '63 Marathonos Av. & 1 Papanikoli str., Gerakas 153 44. +30 210 689 8165, intzi@idoffice.eu',
      'contact-page', f'''<main class="page">
-  <div class="wrap">
-    <section class="c-hero">
-      <div class="c-hero__text">
-        <h1 class="page-title enter" data-i18n="contact.title">Let’s find a way together</h1>
-        <p class="page-sub enter enter-2" data-i18n="contact.sub">The spirit you bring is more important than your budget. Fill some blanks and we’ll do the rest.</p>
-        <div class="c-rows enter enter-3">
-          <div class="c-row">
-            <h2 class="c-row__k" data-i18n="contact.call">Call us</h2>
-            <div class="c-row__v"><a class="c-link" href="tel:+302106898165"><span>+30 210 689 8165</span>{ARROW}</a><a class="c-link" href="tel:+302106825295"><span>+30 210 682 5295</span>{ARROW}</a></div>
-          </div>
-          <div class="c-row">
-            <h2 class="c-row__k" data-i18n="contact.email">Email us</h2>
-            <div class="c-row__v"><a class="c-link" href="mailto:intzi@idoffice.eu"><span>intzi@idoffice.eu</span>{ARROW}</a></div>
-          </div>
-          <div class="c-row">
-            <h2 class="c-row__k" data-i18n="contact.visit">Pay us a visit</h2>
-            <div class="c-row__v"><a class="c-link" href="{MAPS}" target="_blank" rel="noopener"><span data-i18n="contact.address">63 Marathonos Av. &amp; 1 Papanikoli str.<br>Gerakas 153 44</span>{ARROW}</a></div>
-          </div>
-        </div>
-      </div>
-      <figure class="c-model enter enter-2">
-        <div class="c-model__stage"><canvas aria-hidden="true"></canvas></div>
-        <figcaption><span data-i18n="contact.where">Gerakas, Athens</span><time class="c-clock"></time></figcaption>
-      </figure>
-    </section>
+  <div class="wrap c-intro">
+    <h1 class="page-title enter" data-i18n="contact.title">Let’s find a way together</h1>
+    <p class="page-sub enter enter-2" data-i18n="contact.sub">The spirit you bring is more important than your budget. Fill some blanks and we’ll do the rest.</p>
+  </div>
 
-    <section class="c-letter" aria-labelledby="letter-title">
-      <h2 class="h2 c-letter__title" id="letter-title" data-i18n="form.title">How about working together… as one?</h2>
+  <section class="c-band" aria-labelledby="letter-title">
+    <div class="c-band__bg" aria-hidden="true"><img src="assets/img/office/office.webp" alt="" width="1600" height="849" decoding="async"></div>
+    <div class="wrap c-band__inner">
+      <h2 class="c-band__title" id="letter-title" data-i18n="form.title">How about working together… as one?</h2>
       <form class="letter" id="letter" novalidate>
         <p data-i18n="form.dear">Dear id team,</p>
         <p><span data-i18n="form.name">Hello, my name is</span>
-          <label class="blank"><span class="sr-only" data-i18n="form.name.ph">insert your name</span><input name="name" autocomplete="name" required data-i18n-ph="form.name.ph" placeholder="insert your name"></label>.</p>
+          <span class="nw"><label class="blank"><span class="sr-only" data-i18n="form.name.ph">insert your name</span><input name="name" autocomplete="name" required data-i18n-ph="form.name.ph" placeholder="insert your name"></label>.</span></p>
         <p><span data-i18n="form.interest">I’m interested in</span>
-          <label class="blank"><span class="sr-only" data-i18n="form.interest.ph">message</span><input name="message" required data-i18n-ph="form.interest.ph" placeholder="message"></label>.</p>
+          <span class="nw"><label class="blank"><span class="sr-only" data-i18n="form.interest.ph">message</span><input name="message" required data-i18n-ph="form.interest.ph" placeholder="message"></label>.</span></p>
         <p><span data-i18n="form.email">You can join me by email at</span>
           <label class="blank"><span class="sr-only" data-i18n="form.email.ph">email address</span><input name="email" type="email" autocomplete="email" required data-i18n-ph="form.email.ph" placeholder="email address"></label>
           <span data-i18n="form.phone">and/or call me at</span>
-          <label class="blank"><span class="sr-only" data-i18n="form.phone.ph">phone number</span><input name="phone" type="tel" autocomplete="tel" data-i18n-ph="form.phone.ph" placeholder="phone number"></label>.</p>
+          <span class="nw"><label class="blank"><span class="sr-only" data-i18n="form.phone.ph">phone number</span><input name="phone" type="tel" autocomplete="tel" data-i18n-ph="form.phone.ph" placeholder="phone number"></label>.</span></p>
         <p data-i18n="form.thanks">Thank you.</p>
         <p class="letter__sign" aria-hidden="true"><span>—</span> <span class="letter__name"></span></p>
         <div class="letter__foot">
@@ -272,7 +257,28 @@ page('contact.html', 'meta.contact', 'Contact · id office', '63 Marathonos Av. 
           <p class="status" role="status" aria-live="polite"></p>
         </div>
       </form>
-    </section>
-  </div>
+    </div>
+  </section>
+
+  <section class="wrap c-details" aria-label="Contact" data-i18n-label="nav.contact">
+    <div class="c-row">
+      <h2 class="c-row__k" data-i18n="contact.call">Call us</h2>
+      <div class="c-row__v"><a class="c-link" href="tel:+302106898165"><span>+30 210 689 8165</span>{ARROW}</a><a class="c-link" href="tel:+302106825295"><span>+30 210 682 5295</span>{ARROW}</a></div>
+    </div>
+    <div class="c-row">
+      <h2 class="c-row__k" data-i18n="contact.email">Email us</h2>
+      <div class="c-row__v"><a class="c-link" href="mailto:intzi@idoffice.eu"><span>intzi@idoffice.eu</span>{ARROW}</a></div>
+    </div>
+    <div class="c-row">
+      <h2 class="c-row__k" data-i18n="contact.visit">Pay us a visit</h2>
+      <div class="c-row__v"><a class="c-link" href="{MAPS}" target="_blank" rel="noopener"><span data-i18n="contact.address">63 Marathonos Av. &amp; 1 Papanikoli str.<br>Gerakas 153 44</span>{ARROW}</a></div>
+    </div>
+  </section>
+
+  <a class="c-map" href="{MAPS}" target="_blank" rel="noopener">
+    <iframe src="{OSM}" title="Map of Gerakas around 63 Marathonos Av." loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+    <span class="c-map__pin" aria-hidden="true"><img src="assets/brand/id-mark.svg" alt="" width="44" height="44"></span>
+    <span class="c-map__cta"><span data-i18n="contact.map">Directions</span>{ARROW}</span>
+  </a>
 </main>
 ''', LENIS + '<script type="module" src="js/common.js"></script>\n<script type="module" src="js/contact.js"></script>\n')
