@@ -103,6 +103,7 @@ export const DICT = {
     'contact.visit': 'Pay us a visit',
     'contact.address': '63 Marathonos Av. & 1 Papanikoli str.<br>Gerakas 153 44',
     'contact.map': 'Directions',
+    'contact.where': 'Gerakas, Athens',
 
     'footer.find': 'Find us',
     'footer.follow': 'Follow us',
@@ -213,6 +214,7 @@ export const DICT = {
     'contact.visit': 'Επισκεφθείτε μας',
     'contact.address': 'Λεωφ. Μαραθώνος 63 & Παπανικολή 1<br>Γέρακας 153 44',
     'contact.map': 'Οδηγίες',
+    'contact.where': 'Γέρακας, Αθήνα',
 
     'footer.find': 'Βρείτε μας',
     'footer.follow': 'Ακολουθήστε μας',

@@ -355,6 +355,104 @@ export function buildFloorTypes(H) {
         k.line([x, T, z], [x, T + 0.08, z], STONE_LINE);
       }
     },
+    // 11. Fallingwater ribbon: cream parapet and fascia bands, red ribbon windows meeting at glass corners, an eyebrow canopy
+    ribbon(k) {
+      slab(k);
+      core(k);
+      const band = (y0, h) => k.put(extrude(ring(rrect(1.0, 1.0, 0.22), rrect(0.955, 0.955, 0.2)), h, y0), CREAM);
+      band(T, W * 0.36);
+      band(H - 0.045, 0.045);
+      const y0 = T + W * 0.36, y1 = H - 0.045;
+      for (const sd of SIDES) {
+        for (let i = 1; i < 10; i++) {
+          const u = -0.78 + (1.56 * i) / 10, [x, z] = sd.at(u, 1.002);
+          k.line([x, y0, z], [x, y1, z], CHEROKEE);
+        }
+      }
+      const [cx, cz] = SIDES[1].at(-0.1, 1.0 + 0.17);
+      k.box(0.34, 0.022, 1.3, cx, H - 0.06, cz, CREAM);
+    },
+    // 12. Fallingwater pool: a cantilevered tray holding water, stone behind
+    pool(k, rnd) {
+      slab(k);
+      core(k);
+      frames(k, CHEROKEE, 8, [0, 1, 2]);
+      terrace(k, 1, -0.82, 0.82, 0.58);
+      const [wx, wz] = SIDES[1].at(0, F - 0.03 + 0.29);
+      k.box(0.46, 0.03, 1.5, wx + 0.02, T + 0.012, wz, '#94b3b6', { edge: '#6f8f92' });
+      for (let s = 0; s < 3; s++) k.box(0.16, 0.02, 0.07, wx + 0.38 + s * 0.06, T - 0.04 - s * 0.045, wz + 0.5, CREAM, { edge: STONE_LINE });
+      stoneRun(k, rnd, 3, -0.8, 0.8);
+    },
+    // 13. Eames mondrian: irregular bays, two tiers, a bolder colour composition
+    mondrian(k, rnd) {
+      slab(k, WHITE, 0.1);
+      k.put(extrude(ring(rrect(S + 0.006, S + 0.006, 0.1), rrect(S - 0.012, S - 0.012, 0.09)), 0.016, T - 0.018), '#55544f', { edges: false });
+      k.box(2 * F - 0.03, W, 2 * F - 0.03, 0, T + W / 2, 0, GLASS, { glass: true, edge: STEEL });
+      const widths = [[0.5, 0.26, 0.42, 0.22, 0.54], [0.3, 0.55, 0.3, 0.45, 0.34], [0.44, 0.24, 0.6, 0.3, 0.36], [0.28, 0.48, 0.24, 0.5, 0.44]];
+      SIDES.forEach((sd, si) => {
+        const ws = widths[si], sum = ws.reduce((a, b) => a + b, 0);
+        let u = -F;
+        ws.forEach((w0) => {
+          const w = (w0 / sum) * 2 * F, split = 0.35 + rnd() * 0.3;
+          const [cx, cz] = sd.at(u, F + 0.004);
+          k.box(0.024, W, 0.024, cx, T + W / 2, cz, STEEL, { edges: false });
+          const [px, pz] = sd.at(u + w / 2, F + 0.008), [lx, lz] = sd.at(u + 0.012, F + 0.014), [rx, rz] = sd.at(u + w - 0.012, F + 0.014);
+          k.line([lx, T + W * split, lz], [rx, T + W * split, rz], STEEL);
+          for (const [h0, h1] of [[0, split], [split, 1]]) {
+            const roll = rnd();
+            if (roll < 0.4) continue; // glass
+            const col = roll < 0.62 ? WHITE : roll < 0.75 ? EAMES[0] : roll < 0.86 ? EAMES[1] : roll < 0.94 ? EAMES[3] : EAMES[2];
+            k.box(w - 0.03, W * (h1 - h0) - 0.01, 0.012, px, T + W * (h0 + h1) / 2, pz, col, { ry: sd.ry, edge: STEEL });
+          }
+          u += w;
+        });
+      });
+    },
+    // 14. Batlló ovals: a rendered undulating wall with oval windows under a collar of scale tiles
+    oval(k, rnd) {
+      const sf = wave(1.06, 0.03, 7, 2.0), wf = wave(0.93, 0.03, 7, 2.0);
+      k.put(extrude(waveShape(sf), T, 0), BONE);
+      k.put(extrude(waveShape(wf), W, T), BONE, { thresh: 50 });
+      const frame = new THREE.Shape(); frame.absellipse(0, 0, 0.078, 0.07, 0, PI * 2, false, 0);
+      const hole = new THREE.Path(); hole.absellipse(0, 0, 0.056, 0.05, 0, PI * 2, true, 0);
+      frame.holes.push(hole);
+      const pane = new THREE.Shape(); pane.absellipse(0, 0, 0.058, 0.052, 0, PI * 2, false, 0);
+      for (let i = 0; i < 18; i++) {
+        const th = (i / 18) * PI * 2 + 0.09, r = wf(th) + 0.004, ry = PI / 2 - th, y = T + W * 0.42;
+        const fg = new THREE.ExtrudeGeometry(frame, { depth: 0.016, bevelEnabled: false, curveSegments: 14 });
+        k.put(fg, CREAM, { x: r * Math.cos(th), y, z: r * Math.sin(th), ry, thresh: 40 });
+        const pg = new THREE.ExtrudeGeometry(pane, { depth: 0.006, bevelEnabled: false, curveSegments: 14 });
+        k.put(pg, '#53656a', { x: (r + 0.004) * Math.cos(th), y, z: (r + 0.004) * Math.sin(th), ry, edges: false });
+      }
+      const tile = new THREE.SphereGeometry(1, 6, 4), n = 84;
+      for (let row = 0; row < 2; row++) {
+        for (let i = 0; i < n; i++) {
+          const th = ((i + row * 0.5) / n) * PI * 2, r = wf(th) + 0.01;
+          k.put(tile.clone(), pick(rnd, row ? ['#5e9690', '#6b8eb0', '#8fb3a9'] : ['#6d9a5c', '#5e9690', '#c8a04c']), {
+            x: r * Math.cos(th), y: H - 0.05 + row * 0.024, z: r * Math.sin(th), ry: PI / 2 - th, s: [0.034, 0.02, 0.014], edges: false,
+          });
+        }
+      }
+      tile.dispose();
+    },
+    // 15. Batlló bay: a bulging glass bay framed by bone columns, the piano nobile
+    bay(k) {
+      const sf = wave(1.07, 0.03, 8, 0.9), cf = wave(0.9, 0.03, 8, 0.9);
+      batllo(k, sf, cf);
+      const a = 0.72, b = 0.34, z0 = cf(PI / 2) - 0.04;
+      const half = (ra, rb) => { const pts = []; for (let i = 0; i <= 32; i++) { const t = (i / 32) * PI; pts.push(new THREE.Vector2(ra * Math.cos(t), -rb * Math.sin(t))); } return pts; };
+      k.put(extrude(new THREE.Shape(half(a, b)), W, T, 1), GLASS_B, { z: z0, glass: true, thresh: 40 });
+      const lintel = new THREE.Shape([...half(a + 0.04, b + 0.04), ...half(a - 0.02, b - 0.02).reverse()]);
+      k.put(extrude(lintel, 0.034, H - 0.034, 1), BONE, { z: z0, thresh: 40 });
+      k.put(extrude(lintel, 0.03, T, 1), BONE, { z: z0, thresh: 40 });
+      const lathe = new THREE.LatheGeometry(boneProfile(W - 0.064), 9);
+      for (let i = 0; i <= 6; i++) {
+        const t = (i / 6) * PI;
+        k.put(lathe.clone(), BONE, { x: (a + 0.01) * Math.cos(t), y: T + 0.03, z: z0 + (b + 0.01) * Math.sin(t), edges: false });
+      }
+      lathe.dispose();
+      mullionsOnWave(k, cf, 30, (th) => Math.sin(th) > 0.55);
+    },
     // the crown: Batlló's dragon-back roof, mosaic chimneys and a turret
     roof(k, rnd) {
       slab(k);
@@ -408,12 +506,21 @@ export function buildFloorTypes(H) {
   return out;
 }
 
-// Floor order from the ground up, with a quarter-turn per entry so the cantilevers reach in different directions.
-// The types are interleaved so any ten-floor stretch of the tower shows nearly the whole family.
-export const FLOOR_SEQ = [
-  ['stone', 0], ['stone', 1], ['terrace', 0], ['grid', 0], ['bone', 0], ['garden', 1], ['brace', 2], ['wave', 0], ['cross', 1], ['screen', 0],
-  ['loggia', 0], ['terrace', 2], ['grid', 3], ['stone', 2], ['bone', 2], ['wave', 1], ['brace', 0], ['garden', 3], ['cross', 2], ['screen', 2],
-  ['loggia', 1], ['grid', 1], ['terrace', 1], ['bone', 1], ['stone', 3], ['brace', 1], ['wave', 2], ['garden', 0], ['screen', 1], ['cross', 3],
-  ['loggia', 2], ['grid', 2], ['terrace', 3], ['bone', 3], ['brace', 3], ['stone', 0], ['wave', 3], ['garden', 2], ['screen', 3], ['cross', 0],
-  ['loggia', 3], ['grid', 0], ['terrace', 0], ['bone', 0], ['wave', 0], ['brace', 2], ['garden', 1], ['screen', 0], ['loggia', 0],
-];
+// Floor order from the ground up. The three lineages take turns (Fallingwater, Batlló, Eames, ...) and each
+// walks through its own types, a quarter-turn apart, so neighbouring floors never repeat and the cantilevers
+// reach out in different directions.
+const FAMILIES = {
+  f: ['terrace', 'garden', 'ribbon', 'cross', 'pool', 'stone'],
+  b: ['bone', 'wave', 'bay', 'loggia', 'oval'],
+  e: ['grid', 'brace', 'mondrian', 'screen'],
+};
+const PATTERN = 'fbefebfeb';
+export const FLOOR_SEQ = (() => {
+  const seq = [['stone', 0], ['stone', 1]];
+  const next = { f: 0, b: 0, e: 0 };
+  for (let j = 2; seq.length < 49; j++) {
+    const fam = PATTERN[(j - 2) % PATTERN.length], list = FAMILIES[fam], n = next[fam]++;
+    seq.push([list[n % list.length], (j * 3 + n) % 4]);
+  }
+  return seq;
+})();

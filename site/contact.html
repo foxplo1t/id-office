@@ -52,33 +52,51 @@
 </div>
 <main class="page">
   <div class="wrap">
-    <h1 class="page-title enter" data-i18n="contact.title">Let’s find a way together</h1>
-    <p class="page-sub enter enter-2" data-i18n="contact.sub">The spirit you bring is more important than your budget. Fill some blanks and we’ll do the rest.</p>
-    <div class="contact-grid">
-      <form class="letter enter enter-3" id="letter" novalidate>
-        <h2 data-i18n="form.title">How about working together… as one?</h2>
+    <section class="c-hero">
+      <div class="c-hero__text">
+        <h1 class="page-title enter" data-i18n="contact.title">Let’s find a way together</h1>
+        <p class="page-sub enter enter-2" data-i18n="contact.sub">The spirit you bring is more important than your budget. Fill some blanks and we’ll do the rest.</p>
+        <div class="c-rows enter enter-3">
+          <div class="c-row">
+            <h2 class="c-row__k" data-i18n="contact.call">Call us</h2>
+            <div class="c-row__v"><a class="c-link" href="tel:+302106898165"><span>+30 210 689 8165</span><svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 4v8H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a><a class="c-link" href="tel:+302106825295"><span>+30 210 682 5295</span><svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 4v8H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a></div>
+          </div>
+          <div class="c-row">
+            <h2 class="c-row__k" data-i18n="contact.email">Email us</h2>
+            <div class="c-row__v"><a class="c-link" href="mailto:intzi@idoffice.eu"><span>intzi@idoffice.eu</span><svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 4v8H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a></div>
+          </div>
+          <div class="c-row">
+            <h2 class="c-row__k" data-i18n="contact.visit">Pay us a visit</h2>
+            <div class="c-row__v"><a class="c-link" href="https://www.google.com/maps/search/?api=1&amp;query=Marathonos+63+Gerakas+15344" target="_blank" rel="noopener"><span data-i18n="contact.address">63 Marathonos Av. &amp; 1 Papanikoli str.<br>Gerakas 153 44</span><svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 4v8H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a></div>
+          </div>
+        </div>
+      </div>
+      <figure class="c-model enter enter-2">
+        <div class="c-model__stage"><canvas aria-hidden="true"></canvas></div>
+        <figcaption><span data-i18n="contact.where">Gerakas, Athens</span><time class="c-clock"></time></figcaption>
+      </figure>
+    </section>
+
+    <section class="c-letter" aria-labelledby="letter-title">
+      <h2 class="h2 c-letter__title" id="letter-title" data-i18n="form.title">How about working together… as one?</h2>
+      <form class="letter" id="letter" novalidate>
         <p data-i18n="form.dear">Dear id team,</p>
         <p><span data-i18n="form.name">Hello, my name is</span>
           <label class="blank"><span class="sr-only" data-i18n="form.name.ph">insert your name</span><input name="name" autocomplete="name" required data-i18n-ph="form.name.ph" placeholder="insert your name"></label>.</p>
         <p><span data-i18n="form.interest">I’m interested in</span>
-          <label class="blank blank--wide"><span class="sr-only" data-i18n="form.interest.ph">message</span><input name="message" required data-i18n-ph="form.interest.ph" placeholder="message"></label>.</p>
+          <label class="blank"><span class="sr-only" data-i18n="form.interest.ph">message</span><input name="message" required data-i18n-ph="form.interest.ph" placeholder="message"></label>.</p>
         <p><span data-i18n="form.email">You can join me by email at</span>
           <label class="blank"><span class="sr-only" data-i18n="form.email.ph">email address</span><input name="email" type="email" autocomplete="email" required data-i18n-ph="form.email.ph" placeholder="email address"></label>
           <span data-i18n="form.phone">and/or call me at</span>
-          <label class="blank blank--short"><span class="sr-only" data-i18n="form.phone.ph">phone number</span><input name="phone" type="tel" autocomplete="tel" data-i18n-ph="form.phone.ph" placeholder="phone number"></label>.</p>
+          <label class="blank"><span class="sr-only" data-i18n="form.phone.ph">phone number</span><input name="phone" type="tel" autocomplete="tel" data-i18n-ph="form.phone.ph" placeholder="phone number"></label>.</p>
         <p data-i18n="form.thanks">Thank you.</p>
+        <p class="letter__sign" aria-hidden="true"><span>—</span> <span class="letter__name"></span></p>
         <div class="letter__foot">
-          <button class="btn" type="submit"><span data-i18n="form.send">Send</span><svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 4v8H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+          <button class="send" type="submit"><span data-i18n="form.send">Send</span><svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 4v8H4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
           <p class="status" role="status" aria-live="polite"></p>
         </div>
       </form>
-      <ul class="info">
-        <li><h2 data-i18n="contact.call">Call us</h2><a href="tel:+302106898165">+30 210 689 8165</a><a href="tel:+302106825295">+30 210 682 5295</a></li>
-        <li><h2 data-i18n="contact.email">Email us</h2><a href="mailto:intzi@idoffice.eu">intzi@idoffice.eu</a></li>
-        <li><h2 data-i18n="contact.visit">Pay us a visit</h2><p data-i18n="contact.address">63 Marathonos Av. &amp; 1 Papanikoli str.<br>Gerakas 153 44</p>
-          <p style="margin-top:10px"><a class="link-under" href="https://www.google.com/maps/search/?api=1&amp;query=Marathonos+63+Gerakas+15344" target="_blank" rel="noopener" data-i18n="contact.map">Directions</a></p></li>
-      </ul>
-    </div>
+    </section>
   </div>
 </main>
 <footer class="footer">
