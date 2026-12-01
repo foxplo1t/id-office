@@ -73,6 +73,7 @@ function createGL() {
     uniform float uTop;      // y (from top of viewport) where the curl starts
     varying vec2 vUv;
     varying float vShade;
+    varying float vBack;
     varying float vGone;
     void main() {
       vUv = uv;
@@ -84,18 +85,25 @@ function createGL() {
       float fold = uTop + 22.0 * edge * edge;
       float R = 34.0;
       vShade = 0.0;
+      vBack = 0.0;
       vGone = 0.0;
       float over = fold - fromTop;
       if (over > 0.0) {
+        // like a belt over a roller: up, over the fold, then back down behind the grid
         float a = over / R;
         float ac = min(a, 3.14159);
         float y = fold - sin(ac) * R;
         float z = -(1.0 - cos(ac)) * R;
-        if (a > 3.14159) { z -= (a - 3.14159) * R; y = fold; }
+        if (a > 3.14159) {
+          float run = (a - 3.14159) * R;
+          y = fold + run;
+          z = -2.0 * R - run * 0.32;
+          vGone = smoothstep(uView.y * 0.25, uView.y * 0.85, run);
+        }
         world.y = uView.y * 0.5 - y;
         world.z += z;
         vShade = clamp(a / 3.14159, 0.0, 1.0);
-        vGone = smoothstep(1.15, 1.55, a);
+        vBack = smoothstep(1.6, 3.14159, a);
       }
       // velocity bow: the middle of each image lags behind its edges
       float bow = sin(uv.x * 3.14159);
@@ -112,6 +120,7 @@ function createGL() {
     uniform vec3 uPaper;
     varying vec2 vUv;
     varying float vShade;
+    varying float vBack;
     varying float vGone;
     void main() {
       // object-fit: cover
@@ -120,7 +129,10 @@ function createGL() {
       vec2 uv = (vUv - 0.5) * s / (1.0 + uHover * 0.035) + 0.5;
       vec3 c = texture2D(uMap, uv).rgb;
       c = mix(c, uPaper, vShade * 0.3);
-      float a = uAlpha * (1.0 - vGone);
+      // the underside running back down: muted, half see-through
+      float g = dot(c, vec3(0.299, 0.587, 0.114));
+      c = mix(c, mix(vec3(g), uPaper, 0.45), vBack * 0.65);
+      float a = uAlpha * (1.0 - vBack * 0.62) * (1.0 - vGone);
       if (a < 0.002) discard;
       gl_FragColor = vec4(c, a);
       #include <colorspace_fragment>
@@ -130,7 +142,7 @@ function createGL() {
   const items = $$('.card', grid).map((card) => {
     const img = $('img', card);
     const mat = new THREE.ShaderMaterial({
-      vertexShader: vertex, fragmentShader: fragment, transparent: true,
+      vertexShader: vertex, fragmentShader: fragment, transparent: true, side: THREE.DoubleSide,
       uniforms: {
         uMap: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uImg: { value: new THREE.Vector2(16, 10) },
         uView: { value: new THREE.Vector2(1, 1) }, uVel: { value: 0 }, uTop: { value: 220 },
@@ -193,7 +205,8 @@ function createGL() {
       // the title and category under each image fade as they reach the fold
       const mt = it.meta.getBoundingClientRect().top;
       it.meta.style.opacity = String(Math.min(1, Math.max(0, (mt - topCurl) / 44)));
-      if (r.bottom < -200 || r.top > vh + 200) { it.mesh.visible = false; continue; }
+      // above the fold an image keeps running down behind the grid for most of a screen
+      if (r.bottom < topCurl - vh * 0.95 - 120 || r.top > vh + 200) { it.mesh.visible = false; continue; }
       it.mesh.visible = true;
       it.mesh.scale.set(r.width, r.height, 1);
       it.mesh.position.set(r.left + r.width / 2 - vw / 2, -(r.top + r.height / 2) + vh / 2, 0);

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { $, t, lang, go, reduced } from './common.js';
 import { PROJECTS } from './data.js';
+import { buildFloorTypes, FLOOR_SEQ } from './tower.js';
 
 const N = PROJECTS.length;
 const PER_TURN = 9;
@@ -149,54 +150,24 @@ function start() {
     });
   };
 
-  /* ---------------- Tower: a white study model ---------------- */
-  const slabShape = (() => {
-    const s = 1.12, r = 0.26, sh = new THREE.Shape();
-    sh.moveTo(-s + r, -s); sh.lineTo(s - r, -s); sh.quadraticCurveTo(s, -s, s, -s + r);
-    sh.lineTo(s, s - r); sh.quadraticCurveTo(s, s, s - r, s); sh.lineTo(-s + r, s);
-    sh.quadraticCurveTo(-s, s, -s, s - r); sh.lineTo(-s, -s + r); sh.quadraticCurveTo(-s, -s, -s + r, -s);
-    return sh;
-  })();
-  const slabGeo = new THREE.ExtrudeGeometry(slabShape, { depth: 0.055, bevelEnabled: false, curveSegments: 6 });
-  slabGeo.rotateX(-Math.PI / 2);
-  const glassGeo = new THREE.ExtrudeGeometry(slabShape, { depth: D_Y - 0.055, bevelEnabled: false, curveSegments: 6 });
-  glassGeo.rotateX(-Math.PI / 2);
-  glassGeo.scale(0.9, 1, 0.9);
-  glassGeo.translate(0, 0.055, 0);
-  const slabEdges = new THREE.EdgesGeometry(slabGeo, 30);
-  const glassEdges = new THREE.EdgesGeometry(glassGeo, 30);
-  // vertical mullions on the glass, drawn as short lines
-  const mullionGeo = (() => {
-    const pts = [];
-    const s = 1.12 * 0.9;
-    for (let k = -3; k <= 3; k++) {
-      const v = (k / 3.5) * s;
-      for (const [x, z] of [[v, s], [v, -s], [s, v], [-s, v]]) pts.push(x, 0.055, z, x, D_Y, z);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    return g;
-  })();
-
+  /* ---------------- Tower: a study model built from ten floor types (see tower.js) ---------------- */
+  const kit = buildFloorTypes(D_Y);
   const floors = [];
   for (let j = 0; j < FLOORS; j++) {
     const g = new THREE.Group();
     const inner = new THREE.Group();
     g.add(inner);
-    const slabMat = new THREE.MeshStandardMaterial({ color: '#f7f5f0', roughness: 0.92, transparent: true, opacity: 0 });
-    const glassMat = new THREE.MeshStandardMaterial({ color: '#dfe3df', roughness: 0.3, metalness: 0, transparent: true, opacity: 0, depthWrite: false });
-    const lineMat = new THREE.LineBasicMaterial({ color: '#171715', transparent: true, opacity: 0 });
-    const roof = j === FLOORS - 1;
-    inner.add(new THREE.Mesh(slabGeo, slabMat));
-    if (!roof) {
-      inner.add(new THREE.Mesh(glassGeo, glassMat));
-      inner.add(new THREE.LineSegments(glassEdges, lineMat));
-      inner.add(new THREE.LineSegments(mullionGeo, lineMat));
-    }
-    inner.add(new THREE.LineSegments(slabEdges, lineMat));
+    const [type, quarter] = j === FLOORS - 1 ? ['roof', 0] : FLOOR_SEQ[j % FLOOR_SEQ.length];
+    const geo = kit[type];
+    const slabMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, transparent: true, opacity: 0 });
+    const glassMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0, transparent: true, opacity: 0, depthWrite: false });
+    const lineMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0 });
+    inner.add(new THREE.Mesh(geo.solid, slabMat));
+    if (geo.glass) inner.add(new THREE.Mesh(geo.glass, glassMat));
+    inner.add(new THREE.LineSegments(geo.lines, lineMat));
     g.position.y = j * D_Y - CARD_H * 0.5;
     tower.add(g);
-    floors.push({ g, inner, slabMat, glassMat, lineMat, twist: j * 0.07 });
+    floors.push({ g, inner, slabMat, glassMat, lineMat, twist: j * 0.05 + quarter * Math.PI / 2 });
   }
   // the core rises with the built floors
   const core = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#e9e6df', roughness: 1, side: THREE.DoubleSide }));
@@ -346,7 +317,7 @@ function start() {
       f.inner.scale.set(0.55 + 0.45 * e, Math.max(0.001, e), 0.55 + 0.45 * e);
       f.slabMat.opacity = e;
       f.glassMat.opacity = e * 0.55;
-      f.lineMat.opacity = e * 0.55;
+      f.lineMat.opacity = e * 0.5;
       if (u > 0.5) built = j + 1;
     });
     const coreH = Math.max(0.001, (built - 0.2) * D_Y);
