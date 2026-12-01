@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>id office · Architectural design. Building construction.</title>
+<meta name="description" content="id [iNNOVATIVE dESIGN]: engineers and interior space architects in Gerakas, Athens, since 2001. Study, building permissions and construction.">
+<meta name="theme-color" content="#eeece7">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/Commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body class="home" data-title="meta.home">
+<header class="header">
+  <a class="logo" href="index.html" aria-label="id office, home"><img src="assets/brand/id-logo.svg" alt="id: Architectural design. Building construction." width="133" height="41"></a>
+  <div class="header__right">
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" data-i18n="nav.home" aria-current="page">Home</a>
+      <a href="about.html" data-i18n="nav.about">About</a>
+      <a href="projects.html" data-i18n="nav.projects">Projects</a>
+      <a href="services.html" data-i18n="nav.services">Services</a>
+      <a href="contact.html" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><span aria-hidden="true">|</span><button type="button" data-lang="el" aria-pressed="false">GR</button></div>
+    <button class="menu-btn" type="button" aria-expanded="false" data-i18n="nav.menu">Menu</button>
+  </div>
+</header>
+<div class="menu">
+  <nav aria-label="Main">
+    <a href="index.html" data-i18n="nav.home" aria-current="page">Home</a>
+      <a href="about.html" data-i18n="nav.about">About</a>
+      <a href="projects.html" data-i18n="nav.projects">Projects</a>
+      <a href="services.html" data-i18n="nav.services">Services</a>
+      <a href="contact.html" data-i18n="nav.contact">Contact</a>
+  </nav>
+  <div class="menu__foot">
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><span aria-hidden="true">|</span><button type="button" data-lang="el" aria-pressed="false">GR</button></div>
+    <a href="tel:+302106898165">+30 210 689 8165</a>
+    <a href="mailto:intzi@idoffice.eu">intzi@idoffice.eu</a>
+  </div>
+</div>
+<main class="stage" id="stage">
+  <canvas aria-hidden="true"></canvas>
+  <h1 class="sr-only">id office: architectural design, building construction</h1>
+  <nav class="sr-only" aria-label="Projects" id="sr-projects"></nav>
+  <noscript><p class="nogl">This page needs JavaScript. <a href="projects.html">See all projects</a>.</p></noscript>
+</main>
+<div class="view-toggle" aria-label="View">
+  <a href="index.html" aria-current="page" data-i18n="home.view.spiral">Spiral</a><i aria-hidden="true"></i><a href="projects.html" data-i18n="home.view.list">List</a>
+</div>
+<div class="intro-words" aria-hidden="true"></div>
+<a class="pill" href="projects.html" id="pill" hidden>
+  <span class="pill__thumb"><img alt="" width="40" height="40"></span>
+  <span class="pill__text"><span class="pill__title"></span><span class="pill__cat"></span></span>
+</a>
+<div class="floor" aria-hidden="true"><span data-i18n="home.floor">Floor</span><b id="floor-n">0</b><span id="floor-total">/ 47</span></div>
+<p class="hint" id="hint"><svg viewBox="0 0 12 18" aria-hidden="true"><rect x=".6" y=".6" width="10.8" height="16.8" rx="5.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span data-i18n="home.hint">Scroll to go up</span></p>
+<script type="module" src="js/common.js"></script>
+<script type="module" src="js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Kept locally only
+content/
+_archive/
+.claude/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

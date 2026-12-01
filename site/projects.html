@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projects · id office</title>
+<meta name="description" content="Residences, commercial spaces, offices, interior design, renovations and constructions by id office since 2001.">
+<meta name="theme-color" content="#eeece7">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/Commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body class="projects-page" data-title="meta.projects">
+<header class="header">
+  <a class="logo" href="index.html" aria-label="id office, home"><img src="assets/brand/id-logo.svg" alt="id: Architectural design. Building construction." width="133" height="41"></a>
+  <div class="header__right">
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="about.html" data-i18n="nav.about">About</a>
+      <a href="projects.html" data-i18n="nav.projects" aria-current="page">Projects</a>
+      <a href="services.html" data-i18n="nav.services">Services</a>
+      <a href="contact.html" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><span aria-hidden="true">|</span><button type="button" data-lang="el" aria-pressed="false">GR</button></div>
+    <button class="menu-btn" type="button" aria-expanded="false" data-i18n="nav.menu">Menu</button>
+  </div>
+</header>
+<div class="menu">
+  <nav aria-label="Main">
+    <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="about.html" data-i18n="nav.about">About</a>
+      <a href="projects.html" data-i18n="nav.projects" aria-current="page">Projects</a>
+      <a href="services.html" data-i18n="nav.services">Services</a>
+      <a href="contact.html" data-i18n="nav.contact">Contact</a>
+  </nav>
+  <div class="menu__foot">
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><span aria-hidden="true">|</span><button type="button" data-lang="el" aria-pressed="false">GR</button></div>
+    <a href="tel:+302106898165">+30 210 689 8165</a>
+    <a href="mailto:intzi@idoffice.eu">intzi@idoffice.eu</a>
+  </div>
+</div>
+<main class="page" style="padding-top: var(--header)">
+  <div class="wrap">
+    <div class="projects-head">
+      <h1 class="page-title" data-i18n="projects.title">Projects</h1>
+      <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <h2 data-i18n="footer.find">Find us</h2>
+        <p data-i18n="contact.address">63 Marathonos Av. &amp; 1 Papanikoli str.<br>Gerakas 153 44</p>
+      </div>
+      <ul>
+        <li>T <a href="tel:+302106898165">+30 210 689 8165</a></li>
+        <li>T2 <a href="tel:+302106825295">+30 210 682 5295</a></li>
+        <li><a href="mailto:intzi@idoffice.eu">intzi@idoffice.eu</a></li>
+      </ul>
+      <div>
+        <h2 data-i18n="footer.follow">Follow us</h2>
+        <ul>
+          <li><a href="https://www.facebook.com/id.architects" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/id.architects/" target="_blank" rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+      <img class="footer__mark" src="assets/brand/id-mark.svg" alt="" width="64" height="64">
+    </div>
+    <div class="footer__bottom"><span>© 2001–<span class="year">2026</span> <span data-i18n="footer.rights">id [iNNOVATIVE dESIGN]</span></span><span>Gerakas, Athens</span></div>
+  </div>
+</footer>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="js/common.js"></script>
+<script type="module" src="js/projects.js"></script>
+</body>
+</html>
