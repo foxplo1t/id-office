@@ -52,7 +52,6 @@ def head(title_key, title, desc, extra=''):
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{IMPORT_MAP}</script>
-<script>/* nav colour trial: ?nav=green, ?nav=deep or ?nav=paper, remembered per browser */try{{var n=new URLSearchParams(location.search).get('nav');if(n)localStorage.setItem('id-nav',n);var v=localStorage.getItem('id-nav');if(v==='green'||v==='deep')document.documentElement.classList.add('nav-green');if(v==='deep')document.documentElement.classList.add('nav-deep')}}catch(e){{}}</script>
 {extra}</head>
 '''
 

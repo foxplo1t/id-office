@@ -265,8 +265,6 @@ main { display: block; }
 .card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
 .card:hover .card__media img { transform: scale(1.035); }
 .gl-on .card__media img { opacity: 0; }
-/* with WebGL on, titles are drawn on the canvas so they bend with their photo; the DOM copy stays for links and screen readers */
-.gl-on .card__meta, .gl-on .card__meta * { color: transparent; border-bottom-color: transparent; }
 .card__meta {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: end;
   padding: 14px 0 12px; border-bottom: 1px solid var(--line-2);
@@ -491,34 +489,7 @@ main { display: block; }
 @media (max-width: 960px) { .home .header { padding-top: calc((var(--header) - var(--logo-h)) / 2); } }
 .view-toggle { background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; }
 
-/* With the WebGL layer on, passed cards drift back behind the head, so it keeps only a soft wash of paper */
-.gl-on .projects-head { background: linear-gradient(color-mix(in srgb, var(--paper) 86%, transparent) 45%, color-mix(in srgb, var(--paper) 0%, transparent)); }
+/* With the WebGL layer on, the cards curl away under the filters, so the head needs no paper behind it */
+.gl-on .projects-head { background: none; }
 @media (prefers-reduced-motion: reduce) { .logo * { animation: none !important; transition-delay: 0s !important; } }
 .gl-on .card__media { background: transparent; }
-
-/* --------------------------------------------------------------------------
-   Trial nav bars, switched with ?nav=green, ?nav=deep or ?nav=paper (remembered per browser):
-   id green, or the deep green of the contact page's office band; both slightly see-through,
-   with a gradient and a blur of whatever passes underneath
-   -------------------------------------------------------------------------- */
-.nav-green { --nav-a: rgba(67, 150, 78, .94); --nav-b: rgba(67, 150, 78, .7); }
-.nav-deep { --nav-a: rgba(31, 84, 40, .94); --nav-b: rgba(24, 66, 31, .72); }
-.nav-green .header, .nav-green .header.is-scrolled, .nav-green .home .header {
-  background: linear-gradient(180deg, var(--nav-a), var(--nav-b));
-  -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
-  border-bottom-color: transparent; color: #fff;
-  height: var(--header); align-items: center; padding-top: 0;
-}
-.nav-green .logo { color: #fff; }
-.nav-green .logo__type { fill: #d4ead7; }
-.nav-green .logo__ink { fill: #fff; }
-.nav-green .logo:hover .logo__stroke, .nav-green .logo:focus-visible .logo__stroke { stroke: var(--green); }
-.nav-green .logo:hover .logo__dot, .nav-green .logo:focus-visible .logo__dot { fill: var(--green); }
-.nav-green .nav a { color: rgba(255, 255, 255, .8); }
-.nav-green .nav a:hover, .nav-green .nav a[aria-current="page"] { color: #fff; }
-.nav-green .nav a[aria-current="page"]::after { background: #fff; }
-.nav-green .header .lang, .nav-green .header .lang button { color: rgba(255, 255, 255, .62); }
-.nav-green .header .lang button[aria-pressed="true"], .nav-green .header .lang button:hover { color: #fff; }
-.nav-green .menu-btn { color: #fff; }
-.nav-green .header :focus-visible { outline-color: #fff; }
-.nav-green .header ::selection { background: #fff; color: var(--green-ink); }
