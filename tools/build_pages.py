@@ -52,7 +52,7 @@ def head(title_key, title, desc, extra=''):
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{IMPORT_MAP}</script>
-<script>/* nav colour trial: ?nav=green or ?nav=paper, remembered per browser */try{{var n=new URLSearchParams(location.search).get('nav');if(n)localStorage.setItem('id-nav',n);if(localStorage.getItem('id-nav')==='green')document.documentElement.classList.add('nav-green')}}catch(e){{}}</script>
+<script>/* nav colour trial: ?nav=green, ?nav=deep or ?nav=paper, remembered per browser */try{{var n=new URLSearchParams(location.search).get('nav');if(n)localStorage.setItem('id-nav',n);var v=localStorage.getItem('id-nav');if(v==='green'||v==='deep')document.documentElement.classList.add('nav-green');if(v==='deep')document.documentElement.classList.add('nav-deep')}}catch(e){{}}</script>
 {extra}</head>
 '''
 
@@ -63,11 +63,11 @@ def header(current):
     return f'''<header class="header">
   <a class="logo" href="index.html" aria-label="id office: Architectural design. Building construction. Home">
     <svg viewBox="0 0 390 100" aria-hidden="true" focusable="false">
-      <rect class="logo__fill" x="2" y="2" width="96" height="96"/>
-      <path class="logo__box" d="M2 2H98V98H2Z" pathLength="1"/>
+      <rect class="logo__fill" x="2.5" y="2.5" width="95" height="95"/>
+      <path class="logo__box" d="M2.5 2.5H97.5V97.5H2.5Z" pathLength="1"/>
       <path class="logo__stroke" d="M37 42.5V69.4" pathLength="1"/>
       <path class="logo__stroke" d="M67.5 26.8V69.4H53.8a5 5 0 0 1-5-5V45.6a5 5 0 0 1 5-5H67.5" pathLength="1"/>
-      <rect class="logo__dot" x="35.4" y="27.4" width="3.2" height="5" rx="1.3"/>
+      <rect class="logo__dot" x="33.9" y="25.8" width="6.2" height="6.8" rx="2"/>
       <g class="logo__type"><text x="113" y="40" textLength="272" lengthAdjust="spacingAndGlyphs"><tspan class="logo__ink">ARCHITECTURAL </tspan><tspan>DESIGN.</tspan></text><text x="113" y="75" textLength="272" lengthAdjust="spacingAndGlyphs"><tspan class="logo__ink">BUILDING </tspan><tspan>CONSTRUCTION.</tspan></text></g>
     </svg>
   </a>

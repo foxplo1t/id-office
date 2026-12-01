@@ -18,7 +18,7 @@
   --gutter: clamp(16px, 3.2vw, 48px);
   --maxw: 1520px;
   --header: 88px;
-  --logo-h: 58px;
+  --logo-h: 66px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -76,8 +76,8 @@ body::after {
 .logo { display: block; height: var(--logo-h); flex: none; color: var(--green); }
 .logo svg { height: 100%; width: auto; display: block; overflow: visible; }
 .logo__box, .logo__stroke { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.logo__box { stroke-width: 3.6; stroke-linecap: square; }
-.logo__stroke { stroke-width: 4.8; transition: stroke .3s; }
+.logo__box { stroke-width: 4.8; stroke-linecap: square; }
+.logo__stroke { stroke-width: 6.2; transition: stroke .3s; }
 .logo__dot { fill: currentColor; transform-box: fill-box; transform-origin: 50% 100%; transition: fill .3s; }
 .logo__fill { fill: currentColor; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .4s var(--ease-io); }
 .logo__type { font-family: var(--logo-font); font-weight: 700; font-size: 19.6px; fill: currentColor; }
@@ -235,18 +235,24 @@ main { display: block; }
   background: linear-gradient(var(--paper) 78%, color-mix(in srgb, var(--paper) 0%, transparent));
 }
 .projects-head .page-title { font-size: clamp(44px, 6.4vw, 92px); }
-.filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+.filters { position: relative; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
 .filters button {
-  display: inline-flex; align-items: flex-start; gap: 3px;
-  height: 36px; padding: 0 14px; line-height: 36px;
+  position: relative; z-index: 1;
+  display: inline-flex; align-items: center;
+  height: 36px; padding: 0 16px;
   border-radius: 999px; font-size: 14px; color: var(--ink-2);
   background: color-mix(in srgb, var(--paper-2) 80%, transparent);
-  transition: background-color .25s, color .25s;
+  transition: background-color .25s, color .35s;
 }
-.filters button sup { font-size: 10px; line-height: 1; margin-top: 9px; color: var(--ink-3); }
 .filters button:hover { color: var(--ink); background: var(--paper-3); }
-.filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.filters button[aria-pressed="true"] sup { color: var(--paper-3); }
+.filters button[aria-pressed="true"] { background: transparent; color: var(--paper); }
+/* the dark pill slides between filters */
+.filters__bg {
+  position: absolute; left: 0; top: 0; height: 36px; width: 0; z-index: 1; pointer-events: none;
+  border-radius: 999px; background: var(--ink);
+  transition: transform .6s var(--ease-out), width .6s var(--ease-out);
+}
+.filters__bg ~ button { z-index: 2; }
 
 .grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -259,6 +265,8 @@ main { display: block; }
 .card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
 .card:hover .card__media img { transform: scale(1.035); }
 .gl-on .card__media img { opacity: 0; }
+/* with WebGL on, titles are drawn on the canvas so they bend with their photo; the DOM copy stays for links and screen readers */
+.gl-on .card__meta, .gl-on .card__meta * { color: transparent; border-bottom-color: transparent; }
 .card__meta {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: end;
   padding: 14px 0 12px; border-bottom: 1px solid var(--line-2);
@@ -442,7 +450,7 @@ main { display: block; }
    Responsive
    -------------------------------------------------------------------------- */
 @media (max-width: 960px) {
-  :root { --header: 70px; --logo-h: 44px; }
+  :root { --header: 72px; --logo-h: 50px; }
   .nav, .header .lang { display: none; }
   .menu-btn { display: block; }
   .menu .lang { display: flex; font-size: 15px; }
@@ -483,16 +491,22 @@ main { display: block; }
 @media (max-width: 960px) { .home .header { padding-top: calc((var(--header) - var(--logo-h)) / 2); } }
 .view-toggle { background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; }
 
-/* With the WebGL layer on, the cards fold away under the filters, so the head needs no paper behind it */
-.gl-on .projects-head { background: none; }
+/* With the WebGL layer on, passed cards drift back behind the head, so it keeps only a soft wash of paper */
+.gl-on .projects-head { background: linear-gradient(color-mix(in srgb, var(--paper) 86%, transparent) 45%, color-mix(in srgb, var(--paper) 0%, transparent)); }
 @media (prefers-reduced-motion: reduce) { .logo * { animation: none !important; transition-delay: 0s !important; } }
 .gl-on .card__media { background: transparent; }
 
 /* --------------------------------------------------------------------------
-   Trial: a solid id-green nav bar (html.nav-green, switched with ?nav=green / ?nav=paper)
+   Trial nav bars, switched with ?nav=green, ?nav=deep or ?nav=paper (remembered per browser):
+   id green, or the deep green of the contact page's office band; both slightly see-through,
+   with a gradient and a blur of whatever passes underneath
    -------------------------------------------------------------------------- */
+.nav-green { --nav-a: rgba(67, 150, 78, .94); --nav-b: rgba(67, 150, 78, .7); }
+.nav-deep { --nav-a: rgba(31, 84, 40, .94); --nav-b: rgba(24, 66, 31, .72); }
 .nav-green .header, .nav-green .header.is-scrolled, .nav-green .home .header {
-  background: var(--green); border-bottom-color: transparent; color: #fff;
+  background: linear-gradient(180deg, var(--nav-a), var(--nav-b));
+  -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+  border-bottom-color: transparent; color: #fff;
   height: var(--header); align-items: center; padding-top: 0;
 }
 .nav-green .logo { color: #fff; }
