@@ -73,28 +73,29 @@ function createGL() {
     uniform float uTop;      // y (from top of viewport) where the curl starts
     varying vec2 vUv;
     varying float vShade;
+    varying float vGone;
     void main() {
       vUv = uv;
       vec4 world = modelMatrix * vec4(position, 1.0);
       // world.y is up, 0 at viewport centre; convert to distance from the viewport top
       float fromTop = uView.y * 0.5 - world.y;
-      float R = uView.y * 0.55;
+      // the fold line sits under the filters; the corners go over it first
+      float edge = abs(uv.x * 2.0 - 1.0);
+      float fold = uTop + 22.0 * edge * edge;
+      float R = 34.0;
       vShade = 0.0;
-      // curl away over a cylinder above uTop
-      float over = uTop - fromTop;
+      vGone = 0.0;
+      float over = fold - fromTop;
       if (over > 0.0) {
-        float a = min(over / R, 1.5707);
-        world.y = uView.y * 0.5 - uTop + sin(a) * R;
-        world.z -= (1.0 - cos(a)) * R;
-        vShade = a / 1.5707;
-      }
-      // and the same at the bottom edge
-      float under = fromTop - (uView.y - uTop * 0.6);
-      if (under > 0.0) {
-        float a = min(under / R, 1.5707);
-        world.y = -uView.y * 0.5 + uTop * 0.6 - sin(a) * R;
-        world.z -= (1.0 - cos(a)) * R;
-        vShade = a / 1.5707;
+        float a = over / R;
+        float ac = min(a, 3.14159);
+        float y = fold - sin(ac) * R;
+        float z = -(1.0 - cos(ac)) * R;
+        if (a > 3.14159) { z -= (a - 3.14159) * R; y = fold; }
+        world.y = uView.y * 0.5 - y;
+        world.z += z;
+        vShade = clamp(a / 3.14159, 0.0, 1.0);
+        vGone = smoothstep(1.15, 1.55, a);
       }
       // velocity bow: the middle of each image lags behind its edges
       float bow = sin(uv.x * 3.14159);
@@ -111,14 +112,17 @@ function createGL() {
     uniform vec3 uPaper;
     varying vec2 vUv;
     varying float vShade;
+    varying float vGone;
     void main() {
       // object-fit: cover
       float pa = uSize.x / uSize.y, ia = uImg.x / uImg.y;
       vec2 s = pa > ia ? vec2(1.0, ia / pa) : vec2(pa / ia, 1.0);
       vec2 uv = (vUv - 0.5) * s / (1.0 + uHover * 0.035) + 0.5;
       vec3 c = texture2D(uMap, uv).rgb;
-      c = mix(c, uPaper, vShade * 0.55);
-      gl_FragColor = vec4(c, uAlpha);
+      c = mix(c, uPaper, vShade * 0.3);
+      float a = uAlpha * (1.0 - vGone);
+      if (a < 0.002) discard;
+      gl_FragColor = vec4(c, a);
       #include <colorspace_fragment>
     }`;
 
@@ -136,7 +140,7 @@ function createGL() {
     const mesh = new THREE.Mesh(geo, mat);
     mesh.visible = false;
     scene.add(mesh);
-    const it = { card, img, mesh, mat, hover: 0, loaded: false, shown: 0 };
+    const it = { card, img, meta: $('.card__meta', card), mesh, mat, hover: 0, loaded: false, shown: 0 };
     card.addEventListener('mouseenter', () => { it.hover = 1; });
     card.addEventListener('mouseleave', () => { it.hover = 0; });
     return it;
@@ -170,7 +174,7 @@ function createGL() {
     camera.near = 10; camera.far = dist * 3;
     camera.updateProjectionMatrix();
     const head = $('.projects-head');
-    topCurl = head ? head.getBoundingClientRect().bottom - 8 : 220;
+    topCurl = head ? head.getBoundingClientRect().bottom + 6 : 220;
   }
   resize();
   window.addEventListener('resize', resize);
@@ -182,10 +186,13 @@ function createGL() {
     lastY = y;
     vel += (d - vel) * 0.12;
     const head = $('.projects-head');
-    if (head) topCurl = head.getBoundingClientRect().bottom - 8;
+    if (head) topCurl = head.getBoundingClientRect().bottom + 6;
     for (const it of items) {
       if (it.card.hidden || !it.mat.uniforms.uMap.value) { it.mesh.visible = false; continue; }
       const r = it.img.getBoundingClientRect();
+      // the title and category under each image fade as they reach the fold
+      const mt = it.meta.getBoundingClientRect().top;
+      it.meta.style.opacity = String(Math.min(1, Math.max(0, (mt - topCurl) / 44)));
       if (r.bottom < -200 || r.top > vh + 200) { it.mesh.visible = false; continue; }
       it.mesh.visible = true;
       it.mesh.scale.set(r.width, r.height, 1);

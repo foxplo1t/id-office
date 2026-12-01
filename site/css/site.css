@@ -16,7 +16,8 @@
 
   --gutter: clamp(16px, 3.2vw, 48px);
   --maxw: 1520px;
-  --header: 76px;
+  --header: 88px;
+  --logo-h: 50px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -69,15 +70,28 @@ body::after {
   border-bottom: 1px solid transparent;
 }
 .header.is-scrolled { background: color-mix(in srgb, var(--paper) 92%, transparent); border-bottom-color: var(--line); }
-.logo { display: block; height: 38px; flex: none; }
-.logo img { height: 100%; width: auto; }
-.nav { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 36px); font-size: 15px; }
+/* The original id logo, drawn without its green box. On hover the letters redraw themselves. */
+.logo { display: block; height: var(--logo-h); flex: none; color: var(--green); }
+.logo svg { height: 100%; width: auto; display: block; overflow: visible; }
+.logo__box, .logo__stroke { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.logo__box { stroke-width: 2.4; stroke-linecap: square; }
+.logo__stroke { stroke-width: 3.3; }
+.logo__dot { fill: currentColor; transform-box: fill-box; transform-origin: 50% 100%; }
+.logo__type { font-family: var(--logo-font); font-weight: 700; font-size: 19.6px; fill: currentColor; }
+.logo__ink { fill: #333331; }
+.logo:hover .logo__stroke, .logo:focus-visible .logo__stroke { animation: logo-draw .75s var(--ease-out) both; }
+.logo:hover .logo__stroke + .logo__stroke, .logo:focus-visible .logo__stroke + .logo__stroke { animation-delay: .14s; animation-duration: .9s; }
+.logo:hover .logo__box, .logo:focus-visible .logo__box { animation: logo-draw 1.1s var(--ease-io) .05s both; }
+.logo:hover .logo__dot, .logo:focus-visible .logo__dot { animation: logo-dot .62s cubic-bezier(.34, 1.56, .64, 1) .5s both; }
+@keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes logo-dot { from { transform: translateY(-22px) scaleY(1.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.nav { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 40px); font-size: 16px; }
 .nav a { position: relative; padding: 6px 0; color: var(--ink-2); transition: color .25s; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--ink); }
 .nav a[aria-current="page"]::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink);
 }
-.lang { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-3); }
+.lang { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink-3); }
 .lang button { padding: 6px 2px; color: var(--ink-3); transition: color .25s; }
 .lang button[aria-pressed="true"] { color: var(--ink); }
 .lang button:hover { color: var(--ink); }
@@ -367,11 +381,11 @@ main { display: block; }
    Responsive
    -------------------------------------------------------------------------- */
 @media (max-width: 960px) {
-  :root { --header: 64px; }
+  :root { --header: 68px; --logo-h: 38px; }
   .nav, .header .lang { display: none; }
   .menu-btn { display: block; }
   .menu .lang { display: flex; font-size: 15px; }
-  .logo { height: 30px; }
+  .logo { height: var(--logo-h); }
   .view-toggle { top: auto; bottom: calc(clamp(20px, 4vh, 40px) + 64px); }
   .floor { bottom: auto; top: calc(var(--header) + 12px); }
   .floor b { font-size: 22px; }
@@ -403,6 +417,11 @@ main { display: block; }
 }
 
 /* Home: let the header sit on a soft band of paper above the spiral */
-.home .header { background: linear-gradient(var(--paper) 35%, color-mix(in srgb, var(--paper) 0%, transparent)); height: calc(var(--header) + 40px); align-items: flex-start; padding-top: calc((var(--header) - 38px) / 2); }
-@media (max-width: 960px) { .home .header { padding-top: calc((var(--header) - 30px) / 2); } }
+.home .header { background: linear-gradient(var(--paper) 35%, color-mix(in srgb, var(--paper) 0%, transparent)); height: calc(var(--header) + 40px); align-items: flex-start; padding-top: calc((var(--header) - var(--logo-h)) / 2); }
+@media (max-width: 960px) { .home .header { padding-top: calc((var(--header) - var(--logo-h)) / 2); } }
 .view-toggle { background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; }
+
+/* With the WebGL layer on, the cards fold away under the filters, so the head needs no paper behind it */
+.gl-on .projects-head { background: none; }
+@media (prefers-reduced-motion: reduce) { .logo * { animation: none !important; } }
+.gl-on .card__media { background: transparent; }

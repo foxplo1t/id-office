@@ -7,10 +7,10 @@ import { PROJECTS } from './data.js';
 const N = PROJECTS.length;
 const PER_TURN = 9;
 const D_ANGLE = (Math.PI * 2) / PER_TURN;
-const D_Y = 0.36;
-const R = 3.4;
-const CARD_W = 2.0;
-const CARD_H = 1.34;
+const D_Y = 0.29;
+const R = 3.6;
+const CARD_W = 2.3;
+const CARD_H = 1.53;
 const FLOORS = N + 3;
 const LEAD = 5.5;      // floors unfolded above the current card
 const SPAN = 2.2;      // how many floors an unfold takes
