@@ -1,7 +1,7 @@
 // Home: the projects ride a helix around a white model tower.
 // Scrolling climbs the helix; the tower unfolds one floor per card, just ahead of you.
 // The climb never ends: after the last project the first comes round again, one turn higher,
-// and the tower keeps growing under its roof.
+// and the tower keeps growing.
 import * as THREE from 'three';
 import { $, t, lang, go, reduced } from './common.js';
 import { PROJECTS } from './data.js';
@@ -182,9 +182,6 @@ function start() {
     f.g.position.y = j * D_Y - CARD_H * 0.5;
   };
   const floors = Array.from({ length: POOL }, makeFloor);
-  // the crown rides on top and is lifted as each new floor unfolds beneath it
-  const roof = makeFloor();
-  setFloor(roof, 0, 'roof', 0);
   // the core rises with the built floors
   const core = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#e9e6df', roughness: 1, side: THREE.DoubleSide }));
   core.position.y = -CARD_H * 0.5;
@@ -338,13 +335,6 @@ function start() {
       f.glassMat.opacity = e * 0.55;
       f.lineMat.opacity = e * 0.5;
     });
-    const roofJ = Math.max(1, towerS + LEAD + 0.6);
-    roof.g.position.y = roofJ * D_Y - CARD_H * 0.5;
-    roof.inner.rotation.y = roofJ * 0.05;
-    const ro = easeOut(intro);
-    roof.slabMat.opacity = ro;
-    roof.glassMat.opacity = ro * 0.55;
-    roof.lineMat.opacity = ro * 0.5;
     const coreH = Math.max(0.001, (towerS + LEAD - SPAN * 0.5) * D_Y);
     core.scale.y += (coreH - core.scale.y) * (1 - Math.exp(-dt * 6));
     core.position.y = -CARD_H * 0.5 + core.scale.y / 2;

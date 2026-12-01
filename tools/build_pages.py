@@ -25,7 +25,7 @@ def head(title_key, title, desc, extra=''):
 <meta name="theme-color" content="#eeece7">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/Commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/OpenSans-300-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{{ "imports": {{ "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" }} }}</script>

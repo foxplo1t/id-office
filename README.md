@@ -23,4 +23,4 @@ Then open http://localhost:5173
 
 ## Notes
 - The contact form opens the visitor's email app with the letter filled in, addressed to intzi@idoffice.eu. A real form backend can be added when the site is hosted.
-- No internet needed: fonts (Commissioner, Open Sans for the logo), three.js and Lenis are bundled.
+- No internet needed: fonts (Open Sans and Lato, as on the original idoffice.eu), three.js and Lenis are bundled.

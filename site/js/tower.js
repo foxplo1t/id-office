@@ -1,7 +1,7 @@
-// The tower's floor kit: ten floor types and a crown, built once and shared by every floor.
+// The tower's floor kit: fifteen floor types, built once and shared by every floor.
 // Three lineages, one model: Fallingwater (stone, cantilevered terraces, Cherokee-red frames),
 // the Eames House (steel grid, coloured infill, X-bracing, translucent screens) and
-// Casa Batlló (undulating slabs, bone columns, mask balconies, mosaic, the dragon-back roof).
+// Casa Batlló (undulating slabs, bone columns, mask balconies, oval windows, mosaic).
 // Every floor shares the slab thickness, the line weight and a limited palette so they stack as one building.
 import * as THREE from 'three';
 
@@ -452,47 +452,6 @@ export function buildFloorTypes(H) {
       }
       lathe.dispose();
       mullionsOnWave(k, cf, 30, (th) => Math.sin(th) > 0.55);
-    },
-    // the crown: Batlló's dragon-back roof, mosaic chimneys and a turret
-    roof(k, rnd) {
-      slab(k);
-      k.put(extrude(ring(rrect(S, S, 0.26), rrect(S - 0.04, S - 0.04, 0.22)), 0.04, T), WHITE);
-      // the dragon's back: a vault that swells towards one end, covered in overlapping scales
-      const AZ = 0.5, AY = 0.24, L = 0.82, VZ = -0.12;
-      const hump = (x) => 0.7 + 0.3 * Math.sin(PI * (x / L * 0.5 + 0.5)) + 0.12 * (x / L);
-      const arch = new THREE.Shape();
-      arch.moveTo(AZ, 0); arch.absellipse(0, 0, AZ, AY, 0, PI, false, 0); arch.lineTo(AZ, 0);
-      const vault = new THREE.ExtrudeGeometry(arch, { depth: 2 * L, bevelEnabled: false, curveSegments: 18, steps: 16 });
-      vault.translate(0, 0, -L);
-      vault.rotateY(PI / 2);
-      const vp = vault.attributes.position;
-      for (let i = 0; i < vp.count; i++) vp.setY(i, vp.getY(i) * hump(vp.getX(i)));
-      vault.computeVertexNormals();
-      k.put(vault, BONE, { y: T, z: VZ, thresh: 40 });
-      const ramp = ['#5e9690', '#6d9a5c', '#c8a04c', '#c48878'].map((c) => new THREE.Color(c));
-      const tile = new THREE.SphereGeometry(1, 6, 4);
-      const NX = 30;
-      for (let i = 0; i <= NX; i++) {
-        const x0 = -L + 0.04 + (i / NX) * (2 * L - 0.08), f = (i / NX) * (ramp.length - 1), a = Math.min(Math.floor(f), ramp.length - 2);
-        for (let r = -7; r <= 7; r++) {
-          const phi = r * 0.19, ridge = r === 0, x = x0 + (r % 2 ? 0.026 : 0);
-          if (x > L - 0.03) continue;
-          const c = ramp[a].clone().lerp(ramp[a + 1], f - a);
-          if (rnd() < 0.22) c.lerp(new THREE.Color(pick(rnd, MOSAIC)), 0.55);
-          const h = hump(x), rad = ridge ? 0.045 : 0.034;
-          k.put(tile.clone(), '#' + c.getHexString(), {
-            x, y: T + AY * h * Math.cos(phi) + (ridge ? 0.012 : 0.004), z: VZ + AZ * Math.sin(phi),
-            rx: Math.atan2(Math.sin(phi) / AZ, Math.cos(phi) / (AY * h)), s: [rad, rad * (ridge ? 0.9 : 0.42), rad * 1.15], edges: false,
-          });
-        }
-      }
-      tile.dispose();
-      const chimney = new THREE.LatheGeometry([[0, 0], [0.03, 0], [0.024, 0.09], [0.03, 0.16], [0.056, 0.172], [0.062, 0.2], [0.034, 0.235], [0, 0.245]].map(([r, y]) => new THREE.Vector2(r, y)), 10);
-      for (const [x, z] of [[0.62, 0.7], [0.8, 0.58], [0.84, 0.82], [0.64, 0.9]]) k.put(chimney.clone(), pick(rnd, MOSAIC), { x, y: T, z, edges: false });
-      chimney.dispose();
-      k.put(new THREE.CylinderGeometry(0.07, 0.08, 0.3, 16), BONE, { x: -0.78, y: T + 0.15, z: 0.72, thresh: 40 });
-      k.put(new THREE.SphereGeometry(0.08, 14, 10), '#c8a04c', { x: -0.78, y: T + 0.36, z: 0.72, edges: false });
-      k.line([-0.78, T + 0.44, 0.72], [-0.78, T + 0.53, 0.72], INK);
     },
   };
 
