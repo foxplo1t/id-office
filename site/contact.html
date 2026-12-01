@@ -10,8 +10,9 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/OpenSans-300-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/fonts.css?v=9ee36befef">
-<link rel="stylesheet" href="css/site.css?v=764c306063">
+<link rel="stylesheet" href="css/site.css?v=6891abfc89">
 <script type="importmap">{"imports": {"three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/", "./js/about.js": "./js/about.js?v=affc759fa1", "./js/common.js": "./js/common.js?v=2eca9aa5ba", "./js/contact.js": "./js/contact.js?v=bbece1d2e0", "./js/data.js": "./js/data.js?v=1a9b5bcb76", "./js/home.js": "./js/home.js?v=e91bd50be3", "./js/i18n.js": "./js/i18n.js?v=d76847ba12", "./js/project.js": "./js/project.js?v=812cc94180", "./js/projects.js": "./js/projects.js?v=6c3175a377", "./js/services.js": "./js/services.js?v=572f62053b", "./js/tower.js": "./js/tower.js?v=ee725e205a"}}</script>
+<script>/* nav colour trial: ?nav=green or ?nav=paper, remembered per browser */try{var n=new URLSearchParams(location.search).get('nav');if(n)localStorage.setItem('id-nav',n);if(localStorage.getItem('id-nav')==='green')document.documentElement.classList.add('nav-green')}catch(e){}</script>
 </head>
 <body class="contact-page" data-title="meta.contact">
 <header class="header">
@@ -53,14 +54,14 @@
 </div>
 <main class="page">
   <div class="wrap c-intro">
-    <h1 class="page-title enter" data-i18n="contact.title">Let’s find a way together</h1>
+    <h1 class="page-title caps enter" data-i18n="contact.title">Let’s find a way together</h1>
     <p class="page-sub enter enter-2" data-i18n="contact.sub">The spirit you bring is more important than your budget. Fill some blanks and we’ll do the rest.</p>
   </div>
 
   <section class="c-band" aria-labelledby="letter-title">
     <div class="c-band__bg" aria-hidden="true"><img src="assets/img/office/office.webp" alt="" width="1600" height="849" decoding="async"></div>
     <div class="wrap c-band__inner">
-      <h2 class="c-band__title" id="letter-title" data-i18n="form.title">How about working together… as one?</h2>
+      <h2 class="c-band__title caps" id="letter-title" data-i18n="form.title">How about working together… as one?</h2>
       <form class="letter" id="letter" novalidate>
         <p data-i18n="form.dear">Dear id team,</p>
         <p><span data-i18n="form.name">Hello, my name is</span>

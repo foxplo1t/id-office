@@ -52,6 +52,7 @@ def head(title_key, title, desc, extra=''):
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{IMPORT_MAP}</script>
+<script>/* nav colour trial: ?nav=green or ?nav=paper, remembered per browser */try{{var n=new URLSearchParams(location.search).get('nav');if(n)localStorage.setItem('id-nav',n);if(localStorage.getItem('id-nav')==='green')document.documentElement.classList.add('nav-green')}}catch(e){{}}</script>
 {extra}</head>
 '''
 
@@ -255,14 +256,14 @@ OSM = f'https://www.openstreetmap.org/export/embed.html?bbox={LON - 0.0042:.4f}%
 page('contact.html', 'meta.contact', 'Contact · id office', '63 Marathonos Av. & 1 Papanikoli str., Gerakas 153 44. +30 210 689 8165, intzi@idoffice.eu',
      'contact-page', f'''<main class="page">
   <div class="wrap c-intro">
-    <h1 class="page-title enter" data-i18n="contact.title">Let’s find a way together</h1>
+    <h1 class="page-title caps enter" data-i18n="contact.title">Let’s find a way together</h1>
     <p class="page-sub enter enter-2" data-i18n="contact.sub">The spirit you bring is more important than your budget. Fill some blanks and we’ll do the rest.</p>
   </div>
 
   <section class="c-band" aria-labelledby="letter-title">
     <div class="c-band__bg" aria-hidden="true"><img src="assets/img/office/office.webp" alt="" width="1600" height="849" decoding="async"></div>
     <div class="wrap c-band__inner">
-      <h2 class="c-band__title" id="letter-title" data-i18n="form.title">How about working together… as one?</h2>
+      <h2 class="c-band__title caps" id="letter-title" data-i18n="form.title">How about working together… as one?</h2>
       <form class="letter" id="letter" novalidate>
         <p data-i18n="form.dear">Dear id team,</p>
         <p><span data-i18n="form.name">Hello, my name is</span>
