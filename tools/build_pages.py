@@ -52,6 +52,7 @@ def head(title_key, title, desc, extra=''):
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{IMPORT_MAP}</script>
+<script>/* logo trial: ?logo=1 starts the logo green and turns it to the outline on hover, ?logo=0 switches back; remembered per browser */try{{var q=new URLSearchParams(location.search).get('logo');if(q==='1')localStorage.setItem('id-logo','inv');if(q==='0')localStorage.removeItem('id-logo');if(localStorage.getItem('id-logo')==='inv')document.documentElement.classList.add('logo-inv')}}catch(e){{}}</script>
 {extra}</head>
 '''
 

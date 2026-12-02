@@ -57,9 +57,52 @@ window.addEventListener('langchange', () => {
   });
 });
 
+/* ---------------- Drag to scroll with the mouse ----------------
+   Press anywhere on the grid and drag up or down; letting go carries the page on a little.
+   A drag never opens the card it started on; a plain click still does. */
+(() => {
+  let d = null, swallow = false;
+  const jump = (y) => { if (lenis) lenis.scrollTo(y, { immediate: true }); else window.scrollTo(0, y); };
+  grid.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    d = { y0: e.clientY, s0: window.scrollY, last: e.clientY, t: performance.now(), v: 0, moved: false };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!d) return;
+    const dy = e.clientY - d.y0;
+    if (!d.moved) {
+      if (Math.abs(dy) < 6) return;
+      d.moved = true;
+      document.body.classList.add('is-dragging');
+    }
+    const now = performance.now();
+    d.v = d.v * 0.6 + ((e.clientY - d.last) / Math.max(1, now - d.t)) * 0.4;   // px per ms
+    d.last = e.clientY; d.t = now;
+    jump(d.s0 - dy);
+  });
+  const end = () => {
+    if (!d) return;
+    if (d.moved) {
+      swallow = true;
+      setTimeout(() => { swallow = false; }, 60);
+      document.body.classList.remove('is-dragging');
+      const fling = Math.max(-900, Math.min(900, -d.v * 420));
+      if (Math.abs(fling) > 8) {
+        if (lenis) lenis.scrollTo(window.scrollY + fling, { duration: 1.1 });
+        else window.scrollBy({ top: fling, behavior: reduced ? 'auto' : 'smooth' });
+      }
+    }
+    d = null;
+  };
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+  grid.addEventListener('click', (e) => { if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; } }, true);
+  grid.addEventListener('dragstart', (e) => e.preventDefault());
+})();
+
 /* ---------------- WebGL layer ----------------
-   Each photo curls over a line just under the filters and fades as it goes; the title under it fades
-   as it reaches the same line. Layout is measured only when it changes, and the canvas is redrawn
+   Each photo fades away as it rises to a line just under the filters, and the title under it fades
+   at the same line. Layout is measured only when it changes, and the canvas is redrawn
    only while something is moving. */
 const gl = reduced ? null : createGL();
 
@@ -94,20 +137,10 @@ function createGL() {
       vUv = uv;
       vec4 world = modelMatrix * vec4(position, 1.0);
       float fromTop = uView.y * 0.5 - world.y;
-      // the corners reach the fold first
-      float edge = abs(uv.x * 2.0 - 1.0);
-      float fold = uTop + 22.0 * edge * edge;
-      float R = 34.0;
-      vShade = 0.0;
-      vGone = 0.0;
-      float over = fold - fromTop;
-      if (over > 0.0) {
-        float a = min(over / R, 3.14159);
-        world.y = uView.y * 0.5 - (fold - sin(a) * R);
-        world.z -= (1.0 - cos(a)) * R;
-        vShade = a / 3.14159;
-        vGone = smoothstep(0.35, 1.35, a);
-      }
+      // as a card rises to the line under the filters it simply fades away, from its top edge down
+      float t = 1.0 - smoothstep(uTop - 4.0, uTop + 90.0, fromTop);
+      vShade = t * 0.4;
+      vGone = t;
       // a gentle bow while scrolling: the middle trails the edges a little
       float bow = sin(uv.x * 3.14159);
       float v = clamp(uVel, -30.0, 30.0);

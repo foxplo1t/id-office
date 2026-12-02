@@ -199,18 +199,12 @@ function start() {
   }
   tower.add(plan);
 
-  /* ---------------- Trial: the city at your feet (?city=1 to try, ?city=0 to switch off) ----------------
+  /* ---------------- The city at your feet ----------------
      The real streets and building footprints of Gerakas from OpenStreetMap: faint street lines on the ground
-     and small, dull 3D houses, with the tower standing where the office is. It stays still while the tower
+     and a pale site-model town, with the tower standing where the office is. It stays still while the tower
      turns and falls away as you climb. */
-  const cityOn = (() => {
-    try {
-      const q = new URLSearchParams(location.search).get('city');
-      if (q === '1') localStorage.setItem('id-city', '1');
-      if (q === '0') localStorage.removeItem('id-city');
-      return localStorage.getItem('id-city') === '1';
-    } catch { return false; }
-  })();
+  const cityOn = true;
+  try { localStorage.removeItem('id-city'); } catch { /* storage unavailable */ }
   const cityFade = { value: 0 };
   const cityGroup = new THREE.Group();
   if (cityOn) buildCity();
