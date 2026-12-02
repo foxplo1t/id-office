@@ -52,7 +52,6 @@ def head(title_key, title, desc, extra=''):
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{IMPORT_MAP}</script>
-<script>/* logo trial: ?logo=1 starts the logo green and turns it to the outline on hover, ?logo=0 switches back; remembered per browser */try{{var q=new URLSearchParams(location.search).get('logo');if(q==='1')localStorage.setItem('id-logo','inv');if(q==='0')localStorage.removeItem('id-logo');if(localStorage.getItem('id-logo')==='inv')document.documentElement.classList.add('logo-inv')}}catch(e){{}}</script>
 {extra}</head>
 '''
 
@@ -68,7 +67,7 @@ def header(current):
       <path class="logo__stroke" d="M37 42.5V69.4" pathLength="1"/>
       <path class="logo__stroke" d="M67.5 26.8V69.4H53.8a5 5 0 0 1-5-5V45.6a5 5 0 0 1 5-5H67.5" pathLength="1"/>
       <rect class="logo__dot" x="33.9" y="25.8" width="6.2" height="6.8" rx="2"/>
-      <g class="logo__type"><text x="113" y="40" textLength="272" lengthAdjust="spacingAndGlyphs"><tspan class="logo__ink">ARCHITECTURAL </tspan><tspan>DESIGN.</tspan></text><text x="113" y="75" textLength="272" lengthAdjust="spacingAndGlyphs"><tspan class="logo__ink">BUILDING </tspan><tspan>CONSTRUCTION.</tspan></text></g>
+      <g class="logo__type"><text x="113" y="40" textLength="266" lengthAdjust="spacingAndGlyphs"><tspan class="logo__ink">ARCHITECTURAL </tspan><tspan>DESIGN</tspan></text><text x="113" y="75" textLength="266" lengthAdjust="spacingAndGlyphs"><tspan class="logo__ink">BUILDING </tspan><tspan>CONSTRUCTION</tspan></text></g>
     </svg>
   </a>
   <div class="header__right">

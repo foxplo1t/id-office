@@ -71,30 +71,22 @@ body::after {
   border-bottom: 1px solid transparent;
 }
 .header.is-scrolled { background: color-mix(in srgb, var(--paper) 92%, transparent); border-bottom-color: var(--line); }
-/* The original id logo, drawn as an outline. On hover the square and letters redraw themselves,
-   then the square fills with id green and the letters turn white: the original logo. */
+/* The original id logo: a solid green square with a white id. On hover the green drains away while
+   the square and letters redraw themselves in green, ending as the outline; moving away fills it again. */
 .logo { display: block; height: var(--logo-h); flex: none; color: var(--green); }
 .logo svg { height: 100%; width: auto; display: block; overflow: visible; }
 .logo__box, .logo__stroke { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .logo__box { stroke-width: 4.8; stroke-linecap: square; }
-.logo__stroke { stroke-width: 6.2; transition: stroke .3s; }
-.logo__dot { fill: currentColor; transform-box: fill-box; transform-origin: 50% 100%; transition: fill .3s; }
-.logo__fill { fill: currentColor; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .4s var(--ease-io); }
+.logo__stroke { stroke-width: 6.2; stroke: #fff; transition: stroke .3s .1s; }
+.logo__dot { fill: #fff; transform-box: fill-box; transform-origin: 50% 100%; transition: fill .3s .1s; }
+.logo__fill { fill: currentColor; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(1); transition: transform .45s var(--ease-io) .1s; }
 .logo__type { font-family: var(--logo-font); font-weight: 700; font-size: 19.6px; fill: currentColor; }
 .logo__ink { fill: #333331; }
-.logo:hover .logo__stroke, .logo:focus-visible .logo__stroke { animation: logo-draw .75s var(--ease-out) both; stroke: #fff; transition: stroke .35s 1.3s; }
+.logo:hover .logo__fill, .logo:focus-visible .logo__fill { transform: scaleY(0); transition: transform .7s var(--ease-io); }
+.logo:hover .logo__stroke, .logo:focus-visible .logo__stroke { animation: logo-draw .75s var(--ease-out) both; stroke: currentColor; transition: stroke .35s .2s; }
 .logo:hover .logo__stroke + .logo__stroke, .logo:focus-visible .logo__stroke + .logo__stroke { animation-delay: .14s; animation-duration: .9s; }
 .logo:hover .logo__box, .logo:focus-visible .logo__box { animation: logo-draw 1.1s var(--ease-io) .05s both; }
-.logo:hover .logo__dot, .logo:focus-visible .logo__dot { animation: logo-dot .62s cubic-bezier(.34, 1.56, .64, 1) .5s both; fill: #fff; transition: fill .35s 1.3s; }
-.logo:hover .logo__fill, .logo:focus-visible .logo__fill { transform: scaleY(1); transition: transform .6s var(--ease-io) 1.1s; }
-/* Trial (?logo=1): the logo starts as the original green square with a white id, and on hover the green
-   drains away while the letters redraw in green, ending as the outline */
-.logo-inv .logo__fill { transform: scaleY(1); transition: transform .45s var(--ease-io) .1s; }
-.logo-inv .logo__stroke { stroke: #fff; transition: stroke .3s .1s; }
-.logo-inv .logo__dot { fill: #fff; transition: fill .3s .1s; }
-.logo-inv .logo:hover .logo__fill, .logo-inv .logo:focus-visible .logo__fill { transform: scaleY(0); transition: transform .7s var(--ease-io); }
-.logo-inv .logo:hover .logo__stroke, .logo-inv .logo:focus-visible .logo__stroke { stroke: currentColor; transition: stroke .35s .2s; }
-.logo-inv .logo:hover .logo__dot, .logo-inv .logo:focus-visible .logo__dot { fill: currentColor; transition: fill .35s .2s; }
+.logo:hover .logo__dot, .logo:focus-visible .logo__dot { animation: logo-dot .62s cubic-bezier(.34, 1.56, .64, 1) .5s both; fill: currentColor; transition: fill .35s .2s; }
 @keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes logo-dot { from { transform: translateY(-22px) scaleY(1.3); opacity: 0; } to { transform: none; opacity: 1; } }
 .nav { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 40px); font-size: 16px; }
