@@ -493,3 +493,7 @@ main { display: block; }
 .gl-on .projects-head { background: none; }
 @media (prefers-reduced-motion: reduce) { .logo * { animation: none !important; transition-delay: 0s !important; } }
 .gl-on .card__media { background: transparent; }
+
+/* Trial: credit for the street plan under the home tower (only shown with ?city=1) */
+.osm-credit { position: fixed; right: var(--gutter); bottom: 8px; z-index: 20; font-size: 11px; color: var(--ink-3); }
+.osm-credit:hover { color: var(--ink); }

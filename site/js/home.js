@@ -198,6 +198,101 @@ function start() {
   }
   tower.add(plan);
 
+  /* ---------------- Trial: the city at your feet (?city=1 to try, ?city=0 to switch off) ----------------
+     The real streets of Gerakas from OpenStreetMap, drawn as a faint plan on the ground with the tower
+     standing where the office is. It stays still while the tower turns and falls away as you climb. */
+  const cityOn = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get('city');
+      if (q === '1') localStorage.setItem('id-city', '1');
+      if (q === '0') localStorage.removeItem('id-city');
+      return localStorage.getItem('id-city') === '1';
+    } catch { return false; }
+  })();
+  const cityFade = { value: 0 };
+  if (cityOn) buildCity();
+  function buildCity() {
+    const M = 8;                      // metres per scene unit
+    const cityVert = /* glsl */`
+      varying float vR;
+      void main() {
+        vR = length(position.xz);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`;
+    const cityFrag = /* glsl */`
+      uniform vec3 uColor;
+      uniform float uAlpha;
+      uniform float uFade;
+      varying float vR;
+      void main() {
+        float a = uAlpha * uFade * (1.0 - smoothstep(16.0, 62.0, vR)) * smoothstep(0.9, 1.6, vR);
+        if (a < 0.003) discard;
+        gl_FragColor = vec4(uColor, a);
+        #include <colorspace_fragment>
+      }`;
+    const mat = (color, alpha) => new THREE.ShaderMaterial({
+      vertexShader: cityVert, fragmentShader: cityFrag, transparent: true, depthWrite: false,
+      uniforms: { uColor: { value: new THREE.Color(color) }, uAlpha: { value: alpha }, uFade: cityFade },
+    });
+    const city = new THREE.Group();
+    city.position.y = -CARD_H * 0.5 - 0.006;
+    city.renderOrder = -1;
+    world.add(city);
+
+    fetch('assets/data/gerakas-plan.json').then((r) => r.json()).then((data) => {
+      const segs = (lines, offset = 0) => {
+        const out = [];
+        for (const f of lines) {
+          for (let i = 0; i + 3 < f.length; i += 2) {
+            const ax = f[i] / M, az = f[i + 1] / M, bx = f[i + 2] / M, bz = f[i + 3] / M;
+            if (!offset) { out.push(ax, 0, az, bx, 0, bz); continue; }
+            // main roads are drawn as two kerb lines
+            const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1;
+            const nx = (-dz / L) * offset, nz = (dx / L) * offset;
+            out.push(ax + nx, 0, az + nz, bx + nx, 0, bz + nz, ax - nx, 0, az - nz, bx - nx, 0, bz - nz);
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+        return g;
+      };
+      // buildings: a light fill with a fine outline, like a figure-ground plan
+      const fill = [], edge = [];
+      for (const b of data.buildings) {
+        const pts = [];
+        for (let i = 0; i + 1 < b.length; i += 2) pts.push(new THREE.Vector2(b[i] / M, b[i + 1] / M));
+        if (pts.length > 2 && pts[0].equals(pts[pts.length - 1])) pts.pop();
+        if (pts.length < 3) continue;
+        for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(pts, [])) {
+          for (const v of [pts[i], pts[j], pts[k]]) fill.push(v.x, 0, v.y);
+        }
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i], c = pts[(i + 1) % pts.length];
+          edge.push(a.x, 0, a.y, c.x, 0, c.y);
+        }
+      }
+      const fillGeo = new THREE.BufferGeometry();
+      fillGeo.setAttribute('position', new THREE.Float32BufferAttribute(fill, 3));
+      const fillMat = mat('#d3cdc0', 0.5);
+      fillMat.side = THREE.DoubleSide;
+      city.add(new THREE.Mesh(fillGeo, fillMat));
+      const edgeGeo = new THREE.BufferGeometry();
+      edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edge, 3));
+      city.add(new THREE.LineSegments(edgeGeo, mat('#171715', 0.2)));
+      city.add(new THREE.LineSegments(segs(data.roads.path), mat('#171715', 0.1)));
+      city.add(new THREE.LineSegments(segs(data.roads.minor), mat('#171715', 0.26)));
+      city.add(new THREE.LineSegments(segs(data.roads.major, 1.0), mat('#171715', 0.38)));
+    }).catch(() => { /* no plan, no matter */ });
+
+    const credit = document.createElement('a');
+    credit.className = 'osm-credit';
+    credit.href = 'https://www.openstreetmap.org/copyright';
+    credit.target = '_blank';
+    credit.rel = 'noopener';
+    credit.textContent = '© OpenStreetMap contributors';
+    document.body.appendChild(credit);
+  }
+
   /* ---------------- State ---------------- */
   let target = 0;
   let s = 0;                     // current position along the helix, in cards
@@ -315,6 +410,7 @@ function start() {
 
     const climbY = s * D_Y;
     world.position.y = -climbY;
+    if (cityOn) cityFade.value = easeOut(intro) * (1 - smooth((s - 4) / 16));
     helix.rotation.y = -s * D_ANGLE;
     tower.rotation.y = -s * D_ANGLE * TOWER_SPIN + Math.sin(performance.now() * 0.00015) * 0.03;
 
