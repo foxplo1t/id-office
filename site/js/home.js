@@ -199,8 +199,9 @@ function start() {
   tower.add(plan);
 
   /* ---------------- Trial: the city at your feet (?city=1 to try, ?city=0 to switch off) ----------------
-     The real streets of Gerakas from OpenStreetMap, drawn as a faint plan on the ground with the tower
-     standing where the office is. It stays still while the tower turns and falls away as you climb. */
+     The real streets and building footprints of Gerakas from OpenStreetMap: faint street lines on the ground
+     and small, dull 3D houses, with the tower standing where the office is. It stays still while the tower
+     turns and falls away as you climb. */
   const cityOn = (() => {
     try {
       const q = new URLSearchParams(location.search).get('city');
@@ -210,6 +211,7 @@ function start() {
     } catch { return false; }
   })();
   const cityFade = { value: 0 };
+  const cityGroup = new THREE.Group();
   if (cityOn) buildCity();
   function buildCity() {
     const M = 8;                      // metres per scene unit
@@ -234,10 +236,166 @@ function start() {
       vertexShader: cityVert, fragmentShader: cityFrag, transparent: true, depthWrite: false,
       uniforms: { uColor: { value: new THREE.Color(color) }, uAlpha: { value: alpha }, uFade: cityFade },
     });
-    const city = new THREE.Group();
+    const city = cityGroup;
     city.position.y = -CARD_H * 0.5 - 0.006;
     city.renderOrder = -1;
     world.add(city);
+
+    /* A dull little town of real footprints: one to three storeys of plaster, some tiled pitched roofs,
+       water heaters on the flat ones, a few street trees. Everything is one mesh with its own soft light,
+       fading into the paper with distance. A clear plaza is left around the tower. */
+    function buildTown(data) {
+      const LEVEL = 3.1 / M;
+      const PLAZA = R + 1.7;
+      let seed = 20011;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const WALLS = ['#e3ded3', '#ddd6c8', '#e7e2d8', '#d9d2c4', '#e0dacd'].map((c) => new THREE.Color(c));
+      const FLAT = new THREE.Color('#d2cbbd');
+      const TILE = new THREE.Color('#bba597');
+      const GEAR = new THREE.Color('#bdb8ae');
+      const PANEL = new THREE.Color('#9a9f9b');
+      const LEAF = new THREE.Color('#b1b6a2');
+      const TRUNK = new THREE.Color('#aaa193');
+      const pos = [], nor = [], col = [];
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+      const n3 = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+      const tri = (a, b, c, color, out) => {
+        e1.subVectors(b, a); e2.subVectors(c, a); n3.crossVectors(e1, e2).normalize();
+        if (out && n3.dot(out) < 0) n3.negate();
+        for (const v of [a, b, c]) { pos.push(v.x, v.y, v.z); nor.push(n3.x, n3.y, n3.z); col.push(color.r, color.g, color.b); }
+      };
+      const quad = (a, b, c, d, color, out) => { tri(a, b, c, color, out); tri(a, c, d, color, out); };
+      const addGeo = (g, color) => {
+        const p = g.attributes.position.array, q = g.attributes.normal.array;
+        for (let i = 0; i < p.length; i += 3) { pos.push(p[i], p[i + 1], p[i + 2]); nor.push(q[i], q[i + 1], q[i + 2]); col.push(color.r, color.g, color.b); }
+        g.dispose();
+      };
+      const box = (cx, cy, cz, w, h, d, color, ry = 0, rx = 0) => {
+        const g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
+        g.rotateX(rx); g.rotateY(ry); g.translate(cx, cy, cz);
+        addGeo(g, color);
+      };
+      const blob = (cx, cy, cz, r, color) => {
+        const g = new THREE.IcosahedronGeometry(r, 0);
+        g.scale(1, 0.85, 1); g.translate(cx, cy, cz);
+        addGeo(g, color);
+      };
+
+      for (const b of data.buildings) {
+        const pts = [];
+        for (let i = 0; i + 1 < b.length; i += 2) pts.push(new THREE.Vector2(b[i] / M, b[i + 1] / M));
+        if (pts.length > 2 && pts[0].equals(pts[pts.length - 1])) pts.pop();
+        if (pts.length < 3) continue;
+        const c = pts.reduce((acc, p) => acc.add(p), new THREE.Vector2()).divideScalar(pts.length);
+        if (c.length() < PLAZA) continue;
+        let area = 0;
+        for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; area += p.x * q.y - q.x * p.y; }
+        area = Math.abs(area / 2);
+        if (area < 0.15) continue;
+        const levels = Math.min(3, 1 + Math.floor(rnd() * 2.4 + (area > 4 ? 0.6 : 0)));
+        const h = levels * LEVEL + 0.25 / M;
+        const wall = WALLS[Math.floor(rnd() * WALLS.length)];
+        // walls
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i], q = pts[(i + 1) % pts.length];
+          const out = V((p.x + q.x) / 2 - c.x, 0, (p.y + q.y) / 2 - c.y);
+          quad(V(p.x, 0, p.y), V(q.x, 0, q.y), V(q.x, h, q.y), V(p.x, h, p.y), wall, out);
+        }
+        // roof: tiled and pitched on some small four-sided houses, flat (often with a water heater) on the rest
+        const up = V(0, 1, 0);
+        if (pts.length === 4 && area < 3.5 && rnd() < 0.5) {
+          let [p0, p1, p2, p3] = pts;
+          if (p0.distanceTo(p1) < p1.distanceTo(p2)) [p0, p1, p2, p3] = [p1, p2, p3, p0];
+          const rh = p1.distanceTo(p2) * 0.3;
+          const m0 = new THREE.Vector2().addVectors(p3, p0).multiplyScalar(0.5);
+          const m1 = new THREE.Vector2().addVectors(p1, p2).multiplyScalar(0.5);
+          const A = (p, y) => V(p.x, y, p.y);
+          quad(A(p0, h), A(p1, h), A(m1, h + rh), A(m0, h + rh), TILE, up);
+          quad(A(p2, h), A(p3, h), A(m0, h + rh), A(m1, h + rh), TILE, up);
+          tri(A(p1, h), A(p2, h), A(m1, h + rh), wall, V(m1.x - c.x, 0, m1.y - c.y));
+          tri(A(p3, h), A(p0, h), A(m0, h + rh), wall, V(m0.x - c.x, 0, m0.y - c.y));
+        } else {
+          for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(pts, [])) {
+            tri(V(pts[i].x, h, pts[i].y), V(pts[j].x, h, pts[j].y), V(pts[k].x, h, pts[k].y), FLAT, up);
+          }
+          if (rnd() < 0.5) {
+            const u = 1 / M, ry = rnd() * Math.PI;
+            box(c.x, h + 0.35 * u, c.y, 1.5 * u, 0.7 * u, 0.6 * u, GEAR, ry);
+            box(c.x + Math.sin(ry) * 0.9 * u, h + 0.45 * u, c.y + Math.cos(ry) * 0.9 * u, 2 * u, 0.08 * u, 1.1 * u, PANEL, ry, -0.5);
+          }
+        }
+      }
+
+      // street trees along the smaller roads
+      let trees = 0;
+      for (const f of data.roads.minor) {
+        for (let i = 0; i + 3 < f.length && trees < 320; i += 2) {
+          const ax = f[i] / M, az = f[i + 1] / M, bx = f[i + 2] / M, bz = f[i + 3] / M;
+          const L = Math.hypot(bx - ax, bz - az);
+          if (L < 0.01) continue;
+          for (let t = 1.2; t < L; t += 3.2) {
+            if (rnd() < 0.55) continue;
+            const side = rnd() < 0.5 ? 1 : -1;
+            const x = ax + (bx - ax) * (t / L) + (-(bz - az) / L) * side * 0.85;
+            const z = az + (bz - az) * (t / L) + ((bx - ax) / L) * side * 0.85;
+            const r = Math.hypot(x, z);
+            if (r < PLAZA || r > 50) continue;
+            box(x, 0.22, z, 0.06, 0.44, 0.06, TRUNK);
+            blob(x, 0.62, z, 0.26 + rnd() * 0.1, LEAF);
+            trees++;
+          }
+        }
+      }
+
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      g.setAttribute('aCol', new THREE.Float32BufferAttribute(col, 3));
+      const townMat = new THREE.ShaderMaterial({
+        transparent: true, side: THREE.DoubleSide,
+        uniforms: { uPaper: { value: new THREE.Color('#eeece7') }, uFade: cityFade, uLevel: { value: LEVEL } },
+        vertexShader: /* glsl */`
+          attribute vec3 aCol;
+          varying vec3 vCol;
+          varying vec3 vN;
+          varying float vY;
+          varying float vR;
+          varying float vDepth;
+          void main() {
+            vCol = aCol; vN = normal; vY = position.y; vR = length(position.xz);
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vDepth = -mv.z;
+            gl_Position = projectionMatrix * mv;
+          }`,
+        fragmentShader: /* glsl */`
+          uniform vec3 uPaper;
+          uniform float uFade;
+          uniform float uLevel;
+          varying vec3 vCol;
+          varying vec3 vN;
+          varying float vY;
+          varying float vR;
+          varying float vDepth;
+          void main() {
+            vec3 n = normalize(vN);
+            float diff = max(dot(n, normalize(vec3(-0.5, 0.85, 0.35))), 0.0);
+            float shade = 0.74 + 0.26 * diff;
+            // a faint line at every floor slab
+            float wall = 1.0 - abs(n.y);
+            float f = fract(vY / uLevel);
+            shade *= 1.0 - 0.07 * wall * (1.0 - smoothstep(0.03, 0.1, f)) * step(0.05, vY);
+            vec3 c = vCol * shade;
+            // far away it sinks into the paper; close to the camera it clears, so nothing blocks the view
+            float fog = max(max(smoothstep(10.0, 44.0, vR), 1.0 - uFade), 1.0 - smoothstep(6.5, 10.5, vDepth));
+            c = mix(c, uPaper, fog);
+            float a = 1.0 - smoothstep(0.7, 1.0, fog);
+            if (a < 0.01) discard;
+            gl_FragColor = vec4(c, a);
+            #include <colorspace_fragment>
+          }`,
+      });
+      return new THREE.Mesh(g, townMat);
+    }
 
     fetch('assets/data/gerakas-plan.json').then((r) => r.json()).then((data) => {
       const segs = (lines, offset = 0) => {
@@ -256,29 +414,7 @@ function start() {
         g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
         return g;
       };
-      // buildings: a light fill with a fine outline, like a figure-ground plan
-      const fill = [], edge = [];
-      for (const b of data.buildings) {
-        const pts = [];
-        for (let i = 0; i + 1 < b.length; i += 2) pts.push(new THREE.Vector2(b[i] / M, b[i + 1] / M));
-        if (pts.length > 2 && pts[0].equals(pts[pts.length - 1])) pts.pop();
-        if (pts.length < 3) continue;
-        for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(pts, [])) {
-          for (const v of [pts[i], pts[j], pts[k]]) fill.push(v.x, 0, v.y);
-        }
-        for (let i = 0; i < pts.length; i++) {
-          const a = pts[i], c = pts[(i + 1) % pts.length];
-          edge.push(a.x, 0, a.y, c.x, 0, c.y);
-        }
-      }
-      const fillGeo = new THREE.BufferGeometry();
-      fillGeo.setAttribute('position', new THREE.Float32BufferAttribute(fill, 3));
-      const fillMat = mat('#d3cdc0', 0.5);
-      fillMat.side = THREE.DoubleSide;
-      city.add(new THREE.Mesh(fillGeo, fillMat));
-      const edgeGeo = new THREE.BufferGeometry();
-      edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edge, 3));
-      city.add(new THREE.LineSegments(edgeGeo, mat('#171715', 0.2)));
+      city.add(buildTown(data));
       city.add(new THREE.LineSegments(segs(data.roads.path), mat('#171715', 0.1)));
       city.add(new THREE.LineSegments(segs(data.roads.minor), mat('#171715', 0.26)));
       city.add(new THREE.LineSegments(segs(data.roads.major, 1.0), mat('#171715', 0.38)));
@@ -410,7 +546,7 @@ function start() {
 
     const climbY = s * D_Y;
     world.position.y = -climbY;
-    if (cityOn) cityFade.value = easeOut(intro) * (1 - smooth((s - 4) / 16));
+    if (cityOn) { cityFade.value = easeOut(intro) * (1 - smooth((s - 4) / 16)); cityGroup.visible = cityFade.value > 0.005; }
     helix.rotation.y = -s * D_ANGLE;
     tower.rotation.y = -s * D_ANGLE * TOWER_SPIN + Math.sin(performance.now() * 0.00015) * 0.03;
 
