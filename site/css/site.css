@@ -102,17 +102,36 @@ body::after {
 .header__right { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 36px); }
 .menu-btn { display: none; font-size: 15px; padding: 8px 0; }
 
+/* The phone menu: the paper drops down like a blind, the links rise in one after another while
+   their rules draw across, and the details at the foot follow. Closing runs the same way, quicker. */
 .menu {
   position: fixed; inset: 0; z-index: 45; background: var(--paper);
   padding: calc(var(--header) + 24px) var(--gutter) 32px;
   display: flex; flex-direction: column; justify-content: space-between;
-  opacity: 0; visibility: hidden; transition: opacity .35s var(--ease-out), visibility 0s .35s;
+  visibility: hidden; clip-path: inset(0 0 100% 0);
+  transition: clip-path .5s var(--ease-io) .12s, visibility 0s .62s;
 }
-.menu-open .menu { opacity: 1; visibility: visible; transition: opacity .35s var(--ease-out); }
+.menu-open .menu { visibility: visible; clip-path: inset(0 0 0 0); transition: clip-path .62s var(--ease-io); }
 .menu nav { display: flex; flex-direction: column; }
-.menu nav a { font-size: clamp(34px, 9.4vw, 52px); letter-spacing: -0.025em; font-weight: 300; line-height: 1.15; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.menu nav a {
+  position: relative; font-size: clamp(34px, 9.4vw, 52px); letter-spacing: -0.025em; font-weight: 300; line-height: 1.15; padding: 8px 0;
+  opacity: 0; transform: translateY(26px);
+  transition: opacity .25s var(--ease-out), transform .3s var(--ease-out);
+}
+.menu nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line-2); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease-out); }
+.menu-open .menu nav a { opacity: 1; transform: none; transition: opacity .6s var(--ease-out), transform .8s var(--ease-out); }
+.menu-open .menu nav a::after { transform: none; transition: transform .9s var(--ease-out); }
+.menu-open .menu nav a:nth-child(1), .menu-open .menu nav a:nth-child(1)::after { transition-delay: .18s; }
+.menu-open .menu nav a:nth-child(2), .menu-open .menu nav a:nth-child(2)::after { transition-delay: .24s; }
+.menu-open .menu nav a:nth-child(3), .menu-open .menu nav a:nth-child(3)::after { transition-delay: .30s; }
+.menu-open .menu nav a:nth-child(4), .menu-open .menu nav a:nth-child(4)::after { transition-delay: .36s; }
+.menu-open .menu nav a:nth-child(5), .menu-open .menu nav a:nth-child(5)::after { transition-delay: .42s; }
 .menu nav a[aria-current="page"] { color: var(--green-ink); }
-.menu__foot { display: flex; flex-direction: column; gap: 4px; color: var(--ink-2); font-size: 15px; }
+.menu__foot { display: flex; flex-direction: column; gap: 0; color: var(--ink-2); font-size: 15px; opacity: 0; transform: translateY(10px); transition: opacity .2s, transform .3s var(--ease-out); }
+.menu-open .menu__foot { opacity: 1; transform: none; transition: opacity .6s var(--ease-out) .5s, transform .8s var(--ease-out) .5s; }
+.menu__foot > a { padding: 7px 0; }
+.menu .lang button { padding: 10px 10px; margin-left: -10px; }
+.menu .lang button + span + button { margin-left: 0; }
 
 /* --------------------------------------------------------------------------
    Page structure
@@ -281,7 +300,8 @@ main { display: block; }
    -------------------------------------------------------------------------- */
 .p-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; padding-bottom: clamp(28px, 4vw, 48px); border-bottom: 1px solid var(--line-2); }
 .p-head__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: var(--ink-2); font-size: 15px; text-align: right; }
-.back { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink-2); margin-bottom: 28px; }
+.p-head__meta a { display: inline-block; padding: 8px 0; }
+.back { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink-2); margin-bottom: 18px; padding: 10px 0; }
 .back:hover { color: var(--ink); }
 .back svg { width: 14px; height: 14px; transform: rotate(180deg); }
 .p-cover { margin-top: clamp(24px, 3vw, 40px); }
@@ -466,6 +486,8 @@ main { display: block; }
 }
 @media (max-width: 640px) {
   .letter { font-size: 20px; }
+  .blank input { padding-block: .4em .2em; }
+  .link-under { display: inline-block; padding-block: 8px 4px; background-position: 0 calc(100% - 4px); }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .p-gallery { grid-template-columns: minmax(0, 1fr); }
   .p-head { grid-template-columns: minmax(0, 1fr); }
@@ -482,6 +504,7 @@ main { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .intro-words { display: none; }
+  .menu, .menu *, .menu *::after { transition-delay: 0s !important; }
 }
 
 /* Home: let the header sit on a soft band of paper above the spiral */

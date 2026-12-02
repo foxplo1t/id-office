@@ -6,6 +6,17 @@ const index = Math.max(0, PROJECTS.findIndex((p) => p.slug === slug));
 const p = PROJECTS[index];
 const next = PROJECTS[(index + 1) % PROJECTS.length];
 
+// Phones get the smaller copy of each photo (900px, or 1200px for covers) when one exists.
+function srcset(g) {
+  const cover = g.src.endsWith('-cover.webp');
+  const [suffix, limit, w] = cover ? ['-1200', 1350, 1200] : ['-900', 1050, 900];
+  return g.w > limit ? `${g.src.replace(/\.webp$/, `${suffix}.webp`)} ${w}w, ${g.src} ${g.w}w` : '';
+}
+const imgAttrs = (g, sizes) => {
+  const set = srcset(g);
+  return `src="${g.src}"${set ? ` srcset="${set}" sizes="${sizes}"` : ''} width="${g.w}" height="${g.h}"`;
+};
+
 // Wide photos take a full row when they sit next to a portrait, so the rhythm follows the pictures.
 function galleryHTML(list, label) {
   let html = '';
@@ -15,7 +26,7 @@ function galleryHTML(list, label) {
     const alone = i === list.length - 1 && list.length % 2 === 1;
     const wide = (landscape && g.w / g.h > 1.7) || alone || (landscape && nextImg && nextImg.w / nextImg.h < 0.9);
     html += `<figure class="${wide ? 'is-wide' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${label} ${i + 1}">
-      <img src="${g.src}" width="${g.w}" height="${g.h}" alt="" loading="lazy" decoding="async"></figure>`;
+      <img ${imgAttrs(g, wide ? '(max-width: 640px) 100vw, 92vw' : '(max-width: 640px) 100vw, 46vw')} alt="" loading="lazy" decoding="async"></figure>`;
   });
   return html;
 }
@@ -26,7 +37,7 @@ function render() {
   $('#p-cat').innerHTML = `<a class="link-under" href="projects.html?c=${p.cat}">${t('cat.' + p.cat)}</a>`;
   const total = p.gallery.length + p.before.length;
   $('#p-count').textContent = `${total} ${t('project.photos')}`;
-  $('#p-cover').innerHTML = `<img src="${p.cover.src}" width="${p.cover.w}" height="${p.cover.h}" alt="${p.title[lang]}">`;
+  $('#p-cover').innerHTML = `<img ${imgAttrs(p.cover, '100vw')} alt="${p.title[lang]}" fetchpriority="high">`;
   const base = (s) => s.split('/').pop().replace('-cover', '');
   const rest = p.gallery.filter((g) => base(g.src) !== base(p.cover.src));
   $('#p-gallery').innerHTML = galleryHTML(rest, p.title[lang]);

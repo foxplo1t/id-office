@@ -49,7 +49,7 @@ if (!renderer) {
 
 function start() {
   const small = window.matchMedia('(max-width: 760px)').matches;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.6 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
 
@@ -150,6 +150,7 @@ function start() {
       c.mat.uniforms.uMap.value = tex;
       c.mat.uniforms.uHasMap.value = 1;
       c.mat.uniforms.uImg.value.set(tex.image.width, tex.image.height);
+      dirty = true;
     });
   };
 
@@ -515,6 +516,7 @@ function start() {
         return g;
       };
       city.add(buildTown(data));
+      dirty = true;
       city.add(new THREE.LineSegments(segs(data.roads.path), mat('#171715', 0.1)));
       city.add(new THREE.LineSegments(segs(data.roads.minor), mat('#171715', 0.26)));
       city.add(new THREE.LineSegments(segs(data.roads.major, 1.0), mat('#171715', 0.38)));
@@ -554,37 +556,81 @@ function start() {
     camera.userData.dist = Math.max(11.2, (R + CARD_W * 0.55) / tanH * (aspect < 0.8 ? 0.68 : 0.92));
   }
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', () => { resize(); dirty = true; });
 
   /* ---------------- Input ---------------- */
+  let dirty = true;                // something changed that the loop has not drawn yet
   const nudge = (d) => {
     target = Math.max(0, target + d);
     lastInput = performance.now();
     hint.classList.add('is-gone');
+    dirty = true;
   };
   window.addEventListener('wheel', (e) => {
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? vh : 1;
     nudge((e.deltaY + e.deltaX * 0.6) * unit * 0.0024);
   }, { passive: false });
+
+  // pick the card under a screen point
+  const pick = (x, y) => {
+    ray.setFromCamera(new THREE.Vector2((x / vw) * 2 - 1, -(y / vh) * 2 + 1), camera);
+    const hit = ray.intersectObjects(cards.filter((c) => c.mesh.visible && c.mat.uniforms.uAlpha.value > 0.5).map((c) => c.mesh), false)[0];
+    return hit ? hit.object.userData.index : -1;
+  };
+  const openCard = (i) => {
+    if (i < 0) return;
+    if (i === Math.round(s)) go(`project.html?p=${PROJECTS[i % N].slug}`);
+    else { target = i; lastInput = 0; dirty = true; }
+  };
+
+  // drag with a mouse, swipe on a phone: a short, deliberate swipe always moves at least one card,
+  // a fast flick moves several, and a tap opens the card under the finger
   let drag = null;
-  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', (e) => {
+    const now = performance.now();
+    drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: 0, start: target, v: 0, t: now, touch: e.pointerType !== 'mouse' };
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
+  });
   canvas.addEventListener('pointermove', (e) => {
-    pointer.set((e.clientX / vw) * 2 - 1, -(e.clientY / vh) * 2 + 1);
+    if (e.pointerType === 'mouse') { pointer.set((e.clientX / vw) * 2 - 1, -(e.clientY / vh) * 2 + 1); dirty = true; }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-    nudge(-dx * 0.006 - dy * 0.012);
+    // on touch, half the screen width (or a third of its height) is one card; with a mouse it stays finer
+    const d = drag.touch ? -dx / (vw * 0.45) - dy / (vh * 0.33) : -dx * 0.006 - dy * 0.012;
+    const now = performance.now(), dtm = Math.max(1, now - drag.t);
+    drag.v = drag.v * 0.6 + (d / dtm) * 0.4;   // cards per millisecond, smoothed
+    drag.t = now;
+    nudge(d);
   });
-  canvas.addEventListener('pointerup', () => {
-    if (drag && drag.moved < 6 && hovered >= 0) {
-      if (hovered === Math.round(s)) go(`project.html?p=${PROJECTS[hovered % N].slug}`);
-      else { target = hovered; lastInput = performance.now(); }
-    }
+  const endDrag = (e) => {
+    if (!drag) return;
+    const d = drag;
     drag = null;
-  });
+    if (d.moved < 8) {
+      openCard(e && e.type === 'pointerup' ? pick(e.clientX, e.clientY) : -1);
+      return;
+    }
+    // settle on a whole card in the direction of travel, carried further by a quick flick
+    const from = Math.round(d.start);
+    const travel = target - d.start;
+    const thrown = target + d.v * 110;
+    let to = Math.round(thrown);
+    if (Math.abs(travel) > 0.22 || Math.abs(d.v) > 0.0035) {
+      const dir = Math.sign(Math.abs(travel) > 0.22 ? travel : d.v);
+      to = dir > 0 ? Math.max(from + 1, to) : Math.min(from - 1, to);
+    }
+    target = Math.max(0, to);
+    lastInput = 0;
+    dirty = true;
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', () => { if (drag) { target = Math.max(0, Math.round(target)); drag = null; dirty = true; } });
+  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !drag) { pointer.set(9, 9); hovered = -1; dirty = true; } });
   window.addEventListener('keydown', (e) => {
     if (document.body.classList.contains('menu-open')) return;
+    dirty = true;
     if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); target = Math.round(target) + 1; hint.classList.add('is-gone'); }
     if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); target = Math.max(0, Math.round(target) - 1); }
     if (e.key === 'Home') target = 0;
@@ -633,11 +679,18 @@ function start() {
   /* ---------------- Loop ---------------- */
   const clock = new THREE.Clock();
   let slowFrames = 0, lowered = false;
+  let settleUntil = 0;            // keep drawing until the last easing has died down
   function frame() {
     requestAnimationFrame(frame);
     const raw = clock.getDelta();
+    // at rest nothing moves, so nothing is drawn: no work for the GPU until the next input
+    const easing = drag || intro < 1 || Math.abs(target - s) > 1e-4 || Math.abs(Math.round(target) - target) > 1e-4;
+    const now = performance.now();
+    if (easing || dirty) settleUntil = now + 1500;
+    if (now > settleUntil) return;
+    dirty = false;
     const dt = Math.min(raw, 0.05);
-    if (!lowered) { slowFrames = raw > 0.045 ? slowFrames + 1 : Math.max(0, slowFrames - 1); if (slowFrames > 20) { lowered = true; renderer.setPixelRatio(1); resize(); } }
+    if (!lowered && raw < 0.5) { slowFrames = raw > 0.045 ? slowFrames + 1 : Math.max(0, slowFrames - 1); if (slowFrames > 20) { lowered = true; renderer.setPixelRatio(1); resize(); } }
 
     intro = INTRO_MS ? clamp((performance.now() - t0) / INTRO_MS, 0, 1) : 1;
     // snap to the nearest card once input settles
@@ -648,7 +701,7 @@ function start() {
     world.position.y = -climbY;
     if (cityOn) { cityFade.value = easeOut(intro) * (1 - smooth((s - 4) / 16)); cityGroup.visible = cityFade.value > 0.005; }
     helix.rotation.y = -s * D_ANGLE;
-    tower.rotation.y = -s * D_ANGLE * TOWER_SPIN + Math.sin(performance.now() * 0.00015) * 0.03;
+    tower.rotation.y = -s * D_ANGLE * TOWER_SPIN;
 
     // tower floors: everything up to just above you is built; the floors ahead are still folded
     const towerS = s - (1 - easeOut(intro)) * (LEAD + SPAN + 1);

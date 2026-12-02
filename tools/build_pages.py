@@ -208,8 +208,8 @@ page('about.html', 'meta.about', 'About · id office', 'Since 2001, id [iNNOVATI
       </div>
     </div>
     <figure class="about-figure">
-      <img src="assets/img/project-in-vari/F-00-cover.webp" alt="Project in Vari at dusk" loading="lazy" width="2200" height="1240">
-      <img src="assets/img/house-in-ekali-2/IMG_6803-1-cover.webp" alt="House in Ekali" loading="lazy" width="1200" height="1600">
+      <img src="assets/img/project-in-vari/F-00-cover.webp" alt="Project in Vari at dusk" loading="lazy" decoding="async" width="960" height="526">
+      <img src="assets/img/house-in-ekali-2/IMG_6803-1-cover.webp" srcset="assets/img/house-in-ekali-2/IMG_6803-1-cover-1200.webp 1200w, assets/img/house-in-ekali-2/IMG_6803-1-cover.webp 1600w" sizes="(max-width: 640px) 100vw, 40vw" alt="House in Ekali" loading="lazy" decoding="async" width="1600" height="1200">
     </figure>
     <section class="clients" aria-labelledby="clients-title">
       <h2 class="h2" id="clients-title" data-i18n="about.clients">They trust id office</h2>

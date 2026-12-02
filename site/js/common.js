@@ -41,8 +41,17 @@ const menuBtn = $('.menu-btn');
 function setMenu(open) {
   document.body.classList.toggle('menu-open', open);
   menuBtn?.setAttribute('aria-expanded', String(open));
-  if (menuBtn) menuBtn.textContent = t(open ? 'nav.close' : 'nav.menu');
   $('.menu')?.toggleAttribute('inert', !open);
+  if (!menuBtn) return;
+  const label = t(open ? 'nav.close' : 'nav.menu');
+  if (reduced || !menuBtn.animate) { menuBtn.textContent = label; return; }
+  // the label rolls over: out upwards, the new word in from below
+  menuBtn.getAnimations().forEach((a) => a.cancel());
+  menuBtn.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-60%)', opacity: 0 }], { duration: 160, easing: 'cubic-bezier(.65,0,.35,1)' })
+    .finished.then(() => {
+      menuBtn.textContent = label;
+      menuBtn.animate([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.16,1,.3,1)' });
+    }).catch(() => { menuBtn.textContent = label; });
 }
 menuBtn?.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) setMenu(false); });
